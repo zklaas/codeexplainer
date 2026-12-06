@@ -1,0 +1,165 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 ce_highlight.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 ce_highlight.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:21 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_highlight.py: syntax colouring for the code pane}\par
+\pard\sb240\sa80\keepn{\b\fs24 What it does}\par
+\pard\sa120 {This file colours source code the way a code editor does. Keywords are blue and bold, strings are orange, numbers are green, comments are grey and italic, and decorators are purple. It works for about a dozen languages. It does not understand the code. It only looks for patterns in the text, one line at a time.}\par
+\pard\sa120 {The rest of the app uses it in one place. When new code is loaded, }{\f1\fs20 code_explainer.py:121}{ creates }{\f1\fs20 Highlighter(self.document(), lang, dark=is_dark())}{. After that, Qt asks the highlighter to colour each line whenever that line needs to be drawn.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports (L5-L9)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L5}{ }{\f1\fs20 from __future__ import annotations}{ changes how Python handles type hints such as }{\f1\fs20 lang: str}{. They are stored as plain text and not evaluated. In this file it has no visible effect.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L7}{ }{\f1\fs20 re}{ is Python's regular-expression module. A regular expression ("regex") is a small pattern language for finding text, such as "a word made of letters" or "digits, then maybe a dot and more digits".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L9}{ loads parts of }{\b PyQt6}{, the Python wrapper for the Qt GUI toolkit:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QSyntaxHighlighter}{ is Qt's base class for colouring text in an editor.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QTextCharFormat}{ describes how a piece of text looks: its colour, boldness and italics.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QColor}{ holds a colour. }{\f1\fs20 QFont}{ provides the }{\f1\fs20 Bold}{ font weight.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The data tables (L11-L70)}\par
+\pard\sa120 {\f1\fs20 KEYWORDS}{\b  (L11-L57)}{ is a }{\i dictionary}{, which maps keys to values. Here the key is a language name and the value is one long string of that language's reserved words. Triple quotes (}{\f1\fs20 """..."""}{) let a string run over several lines. The constructor later calls }{\f1\fs20 .split()}{ on it to get a list of words.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Some entries are not strictly keywords: }{\f1\fs20 self}{/}{\f1\fs20 cls}{ in Python and }{\f1\fs20 std}{ in C++ are included so they get coloured too.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L58}{ lets HTML reuse the JavaScript list, because HTML files often contain }{\f1\fs20 <script>}{ code.}\par
+\pard\sa120 {\b L59}{ }{\f1\fs20 LINE_COMMENT}{ is defined but never used anywhere. The comment rules are hard-coded further down instead.}\par
+\pard\sa120 {\b L60}{ }{\f1\fs20 HASH_PREPROC}{ is a }{\i set}{, an unordered collection used for quick "is this in it?" checks. It lists the languages where a line starting with }{\f1\fs20 #}{ is a preprocessor directive, such as }{\f1\fs20 #include}{ or }{\f1\fs20 #define}{ in C.}\par
+\pard\sa120 {\b L62-L65}{ hold two colour palettes as hex colour codes, one for a light theme and one for a dark theme. The }{\f1\fs20 "pre"}{ entry is never read. Preprocessor lines use the }{\f1\fs20 "deco"}{ colour, which is the same value anyway.}\par
+\pard\sa120 {\b L67-L70}{ are numbered constants for the }{\b state}{ a line can end in. The highlighter sees one line at a time, but a }{\f1\fs20 /* comment */}{ or a Python }{\f1\fs20 """docstring"""}{ can span many lines. Each line therefore records whether it ended inside one of these, so the next line knows where to start:}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Constant}}\cell\pard\intbl{\b {\b Meaning}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 IN_BLOCK = 1}}\cell\pard\intbl{{inside a }{\f1\fs20 /* ... */}{ comment}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 IN_TRIPLE_D = 2}}\cell\pard\intbl{{inside a Python }{\f1\fs20 """}{ string}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 IN_TRIPLE_S = 3}}\cell\pard\intbl{{inside a Python }{\f1\fs20 '''}{ string}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 IN_TEMPLATE = 4}}\cell\pard\intbl{{inside a JavaScript backtick string}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\sa120 {State }{\f1\fs20 0}{ (or }{\f1\fs20 -1}{ for the very first line) means "nothing open".}\par
+\pard\sb240\sa80\keepn{\b\fs24 _fmt helper (L73-L80)}\par
+\pard\sa120 {\f1\fs20 _fmt}{ builds one }{\f1\fs20 QTextCharFormat}{ from a colour and optional bold or italic flags.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 bold=False, italic=False}{ are }{\i default arguments}{: callers can leave them out.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The leading underscore in }{\f1\fs20 _fmt}{ is a convention meaning "for use inside this file only".}\par
+\pard\sb240\sa80\keepn{\b\fs24 The Highlighter class}\par
+\pard\sb240\sa80\keepn{\b\fs22 Constructor (L84-L99)}\par
+\pard\sa120 {\f1\fs20 class Highlighter(QSyntaxHighlighter)}{ creates a new class that }{\i inherits}{ from Qt's class. It gets all of Qt's behaviour and adds its own. }{\f1\fs20 __init__}{ runs when an object is created.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L85}{ }{\f1\fs20 super().__init__(doc)}{ runs the parent class's setup and attaches the highlighter to the editor's document.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L87}{ }{\f1\fs20 DARK if dark else LIGHT}{ is Python's one-line if/else. It picks the palette.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L88-L93}{ build one format per kind of token and store them on }{\f1\fs20 self}{, so }{\f1\fs20 highlightBlock}{ can reuse them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L94-L95}{ build the keyword regex.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 KEYWORDS.get(lang, "")}{ returns }{\f1\fs20 ""}{ for an unknown language instead of raising an error.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 map(re.escape, words)}{ makes each word safe to use inside a regex.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 "|".join(...)}{ glues the words together with }{\f1\fs20 |}{, which means "or" in a regex.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 \\b}{ means "word boundary". It makes }{\f1\fs20 in}{ match the word }{\f1\fs20 in}{ but not the }{\f1\fs20 in}{ inside }{\f1\fs20 print}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If there are no words, }{\f1\fs20 kw_re}{ is }{\f1\fs20 None}{, meaning no keyword colouring.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L96}{ is the number regex. It matches:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {hexadecimal numbers (}{\f1\fs20 0xFF}{)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {binary numbers (}{\f1\fs20 0b1010}{)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {decimals with optional fraction and exponent (}{\f1\fs20 3.14e-2}{)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _}{ digit separators (}{\f1\fs20 1_000}{)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {type suffixes such as }{\f1\fs20 10u}{, }{\f1\fs20 2.5f}{ and }{\f1\fs20 5L}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L97-L98}{ are true/false flags for the language family, so the main loop doesn't have to compare strings over and over.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L99}{ is a regex for HTML tags such as }{\f1\fs20 <div}{, }{\f1\fs20 </p}{ and }{\f1\fs20 />}{. It is only built when the language is HTML.}\par
+\pard\sb240\sa80\keepn{\b\fs22 highlightBlock (L101-L189): the main work}\par
+\pard\sa120 {Qt calls this method automatically, once per line ("block" is Qt's word for a line here). The method's job is to call }{\f1\fs20 self.setFormat(start, length, format)}{ on stretches of that line. }{\b If two calls cover the same characters, the later one wins.}{ The method relies on this ordering.}\par
+\pard\sa120 {\b Pass 1: simple patterns (L103-L110)}\par
+\pard\sa120 {The method colours tags, keywords and numbers wherever they appear. }{\f1\fs20 finditer}{ returns every match, and }{\f1\fs20 m.start()}{/}{\f1\fs20 m.end()}{ give its position. This also colours keywords that sit inside strings or comments. That is fixed later, because the string and comment pass runs afterwards and paints over them.}\par
+\pard\sa120 {\b Decorators and annotations (L111-L115)}\par
+\pard\sa120 {If the line, ignoring leading spaces (}{\f1\fs20 lstrip()}{), starts with }{\f1\fs20 @}{, the method colours the }{\f1\fs20 @name}{ part. Examples are Python's }{\f1\fs20 @property}{ and Java's }{\f1\fs20 @Override}{. }{\f1\fs20 re.match}{ only matches at the start of the text.}\par
+\pard\sa120 {\b Preprocessor lines (L116-L119)}\par
+\pard\sa120 {For C, C++, C#, and Swift, a line starting with }{\f1\fs20 #}{ is coloured entirely. The method then stops early with }{\f1\fs20 return}{, which also skips any string or comment checks on that line.}\par
+\pard\sa120 {\b Pass 2: strings and comments, carrying state (L122-L189)}\par
+\pard\li720\fi-360\sa40 1.\tab {\b L122}{ }{\f1\fs20 previousBlockState()}{ asks Qt how the previous line ended.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b L124}{ sets this line's state to 0 to begin with ("nothing left open").}\par
+\pard\li720\fi-360\sa40 3.\tab {\b L125-L149}{ handle a construct still open from the previous line. The method searches for where it closes on this line:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 */}{ for block comments}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {the matching triple quote for Python strings}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {an unescaped backtick for JavaScript template strings}\par
+\pard\sa120 {\f1\fs20 str.find}{ returns }{\f1\fs20 -1}{ when the text is not found. In that case the whole line is coloured, the state is passed on with }{\f1\fs20 setCurrentBlockState}{, and the method returns. Otherwise the method colours up to the closing marker and sets }{\f1\fs20 i}{, the scan position, just after it.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b L150-L189}{ form a loop that walks through the rest of the line one character at a time. At each position it checks, in order:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Line comment (L152-L154).}{ This is }{\f1\fs20 #}{ in Python and }{\f1\fs20 //}{ elsewhere. Everything to the end of the line is coloured. The condition }{\f1\fs20 self.py and c == "#" or (...)}{ works because }{\f1\fs20 and}{ binds tighter than }{\f1\fs20 or}{, the same way }{\f1\fs20 *}{ binds tighter than }{\f1\fs20 +}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Block comment (L155-L163)}{ for languages other than Python. If it doesn't close on this line, the state becomes }{\f1\fs20 IN_BLOCK}{. }{\f1\fs20 continue}{ jumps back to the top of the loop.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Python triple-quoted string (L164-L173).}{ }{\f1\fs20 text.startswith(('"""', "'''"), i)}{ accepts a tuple, so it checks both kinds of quote at position }{\f1\fs20 i}{. If the string doesn't close, the state remembers which quote style is open.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b JavaScript template string (L174-L182)}{, the backtick string, which may span lines. }{\f1\fs20 $\{...\}}{ parts inside it are not handled specially.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Ordinary }{\f1\fs20 "}{\b  or }{\f1\fs20 '}{\b  string (L183-L188).}{ If the string never closes, it is coloured to the end of the line (}{\f1\fs20 j = n - 1}{), but nothing carries over to the next line. The long condition handles a Rust quirk. In Rust, }{\f1\fs20 '}{ also starts }{\i lifetimes}{ such as }{\f1\fs20 'a}{, which are not strings. So in Rust a }{\f1\fs20 '}{ only counts as a string if the next few characters look like a character literal: }{\f1\fs20 'x'}{ or }{\f1\fs20 '\\n'}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Anything else (L189):}{ the method moves on one character.}\par
+\pard\sa120 {Because strings are skipped as a whole (}{\f1\fs20 i = j + 1}{), a }{\f1\fs20 #}{ or }{\f1\fs20 //}{ inside a string is never mistaken for a comment.}\par
+\pard\sa120 {\b Why the state matters:}{ when }{\f1\fs20 setCurrentBlockState}{ gives a line a different state than before, Qt re-colours the following line automatically. That is how typing }{\f1\fs20 /*}{ on one line turns everything below it grey until a }{\f1\fs20 */}{ appears.}\par
+\pard\sb240\sa80\keepn{\b\fs22 _end_quote (L191-L200)}\par
+\pard\sa120 {This helper finds the position of the closing quote }{\f1\fs20 q}{, starting from index }{\f1\fs20 i}{. When it sees a backslash, it skips two characters (L194-L196), so an escaped quote such as }{\f1\fs20 \\"}{ doesn't end the string. It returns }{\f1\fs20 -1}{ if the string doesn't close on this line.}\par
+\pard\sa120 {\f1\fs20 @staticmethod}{ marks a method that doesn't need }{\f1\fs20 self}{. It is an ordinary function stored inside the class.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Limits of the approach}\par
+\pard\sa120 {Because this is pattern matching and not real parsing, some cases are coloured roughly:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {HTML }{\f1\fs20 <!-- -->}{ comments get no special handling. Only }{\f1\fs20 //}{ and }{\f1\fs20 /* */}{ are recognised as comments in HTML files.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Languages not listed in }{\f1\fs20 KEYWORDS}{ get no keyword colouring, but they still get the C-style comment and string rules.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Decorators are only recognised at the start of a line.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 10:23 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_highlight.py: syntax colouring for the code pane}\par
+\pard\sa120 {This file defines one }{\f1\fs20 QSyntaxHighlighter}{ subclass. Qt calls its }{\f1\fs20 highlightBlock}{ once per line (a "block"). The highlighter colours keywords, numbers, decorators and preprocessor lines with regexes. It then runs a small left-to-right scanner for strings and comments, and that scanner remembers multi-line constructs between lines through Qt's per-block state integer. It is created in }{\f1\fs20 code_explainer.py:121}{ with a language id that comes from }{\f1\fs20 ce_scan.EXTENSIONS}{ (}{\f1\fs20 ce_scan.py:26-37}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 Module docstring and imports (L1-L9)}\par
+\pard\sa120 {The docstring states the scope: per-language colouring, with block comments and Python triple-quoted strings carried across lines. (JS template literals are carried too, though the docstring doesn't mention them.) The only dependencies are }{\f1\fs20 re}{ and four PyQt6 GUI classes.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Keyword tables (L11-L58)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 KEYWORDS}{ maps each language id to a whitespace-separated string of words. Using one string per language keeps the table compact; }{\f1\fs20 __init__}{ splits it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Some entries are not strictly keywords but are listed on purpose so they get highlighted: }{\f1\fs20 self}{/}{\f1\fs20 cls}{ in Python, }{\f1\fs20 std}{ in C++, contextual words like }{\f1\fs20 get}{, }{\f1\fs20 set}{, }{\f1\fs20 of}{ and }{\f1\fs20 from}{ in JS, and type names like }{\f1\fs20 string}{ and }{\f1\fs20 number}{ in TypeScript.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L58: HTML reuses the JavaScript list, so inline }{\f1\fs20 <script>}{ code gets coloured, and so does everything else in the file.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Language flags (L59-L60)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 LINE_COMMENT}{ (L59) is never used. The comment syntax is hard-coded in }{\f1\fs20 highlightBlock}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 HASH_PREPROC}{ lists the languages where a line starting with }{\f1\fs20 #}{ is a directive (}{\f1\fs20 #include}{, }{\f1\fs20 #region}{, Swift's }{\f1\fs20 #if}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 Palettes (L62-L65)}\par
+\pard\sa120 {There are two colour sets, light and dark, with matching keys. }{\f1\fs20 "pre"}{ is defined but never used: preprocessor lines use the }{\f1\fs20 deco}{ format, which has the same colour in both palettes anyway.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Block-state constants (L67-L70)}\par
+\pard\sa120 {These are the values stored with }{\f1\fs20 setCurrentBlockState}{ to say "this line ends inside X". }{\f1\fs20 0}{ means "nothing open". The first line gets }{\f1\fs20 -1}{ from Qt, which matches none of these, so it is treated as "nothing open" too.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _fmt helper (L73-L80)}\par
+\pard\sa120 {Builds a }{\f1\fs20 QTextCharFormat}{ with a colour and optional bold or italic.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Highlighter.__init__ (L84-L99)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L87-L93 pick the palette and build the formats. Keywords are bold and comments are italic.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L94-L95 build one alternation regex, }{\f1\fs20 \\b(?:kw1|kw2|...)\\b}{, from the escaped keyword list. For unknown languages it is }{\f1\fs20 None}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L96 is the number regex. It handles hex and binary with }{\f1\fs20 _}{ separators, decimals with an optional fraction and exponent, and an optional run of type suffixes (}{\f1\fs20 u}{, }{\f1\fs20 L}{, }{\f1\fs20 f}{, }{\f1\fs20 n}{ for BigInt, }{\f1\fs20 d}{). The leading }{\f1\fs20 \\b}{ stops it matching the digits in identifiers like }{\f1\fs20 x1}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L97-L98 set two flags. }{\f1\fs20 py}{ switches the scanner to }{\f1\fs20 #}{ comments and triple-quoted strings. }{\f1\fs20 js}{ turns on backtick template literals for JS, TS and HTML.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L99: for HTML only, a regex matches tag openers (}{\f1\fs20 <div}{, }{\f1\fs20 </x:y}{) and closers (}{\f1\fs20 >}{, }{\f1\fs20 />}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 highlightBlock, phase 1: regex passes (L101-L119)}\par
+\pard\sa120 {Each line is coloured in layers. In }{\f1\fs20 QSyntaxHighlighter}{, a later }{\f1\fs20 setFormat}{ overwrites an earlier one over the same range. So tags, keywords and numbers (L103-L110) go on first, and phase 2 then paints strings and comments over them. That is how a keyword inside a string ends up string-coloured without any extra checks.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L111-L115 handle decorators and annotations. If the trimmed line starts with }{\f1\fs20 @}{ (not in HTML), the leading whitespace and the dotted name (}{\f1\fs20 @app.route}{, }{\f1\fs20 @Override}{) get the }{\f1\fs20 deco}{ format.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L116-L119 handle preprocessor lines. In }{\f1\fs20 HASH_PREPROC}{ languages, a line starting with }{\f1\fs20 #}{ is coloured whole, its state is reset to 0, and the function returns. String and comment scanning is skipped for that line.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Phase 2: resuming an open construct (L122-L149)}\par
+\pard\sa120 {\f1\fs20 state}{ is how the previous line ended. L124 sets the default end state for this line to 0, and each branch overrides it when needed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Block comment}{ (L125-L132): look for }{\f1\fs20 */}{. If it isn't there, the whole line is a comment and the state stays }{\f1\fs20 IN_BLOCK}{. Otherwise the text up to and including }{\f1\fs20 */}{ is coloured and scanning starts after it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Triple-quoted string}{ (L133-L141): the same thing with the right closing delimiter (}{\f1\fs20 """}{ or }{\f1\fs20 '''}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Template literal}{ (L142-L149): the same again, but it uses }{\f1\fs20 _end_quote}{ so that an escaped }{\f1\fs20 \\`}{ doesn't count as the end.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Phase 2: the scanner loop (L150-L189)}\par
+\pard\sa120 {This is a character walk. At each position it checks the following, in order:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Line comment}{ (L152-L154): }{\f1\fs20 #}{ in Python, }{\f1\fs20 //}{ otherwise. The rest of the line is a comment. Because }{\f1\fs20 and}{ binds tighter than }{\f1\fs20 or}{, the condition is evaluated correctly, but it is hard to read.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Block comment start}{ (L155-L163), non-Python only: colour to the matching }{\f1\fs20 */}{ and continue, or to the end of the line with the state set to }{\f1\fs20 IN_BLOCK}{.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Python triple quote}{ (L164-L173): find the same delimiter. If it isn't on this line, set }{\f1\fs20 IN_TRIPLE_D}{ or }{\f1\fs20 IN_TRIPLE_S}{.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b Backtick template}{ (L174-L182), JS only: same pattern, using }{\f1\fs20 IN_TEMPLATE}{.}\par
+\pard\li720\fi-360\sa40 5.\tab {\b Ordinary }{\f1\fs20 "}{\b  or }{\f1\fs20 '}{\b  string}{ (L183-L188): colour to the closing quote. An unterminated string is coloured to the end of the line, but no state carries over.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Rust exception: in Rust, }{\f1\fs20 '}{ only starts a string if the next four characters look like a char literal (}{\f1\fs20 'x'}{ or }{\f1\fs20 '\\n'}{). Otherwise it is assumed to be a lifetime (}{\f1\fs20 'a}{) and skipped.}\par
+\pard\li720\fi-360\sa40 6.\tab {Anything else: advance one character (L189).}\par
+\pard\sa120 {Comments and strings are checked at the same left-to-right position. So a }{\f1\fs20 #}{ inside a string, or a quote inside a comment, is handled correctly: whichever construct starts first wins.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _end_quote (L191-L200)}\par
+\pard\sa120 {Finds the next unescaped }{\f1\fs20 q}{, starting at }{\f1\fs20 i}{, by skipping two characters at each backslash. It returns }{\f1\fs20 -1}{ if there is no closing quote on the line. If a backslash is the last character, }{\f1\fs20 i}{ goes past the end and the loop exits with }{\f1\fs20 -1}{, which is the correct result.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\sa120 {\b Real bugs and incorrect results}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Highlighters pile up (outside this file).}{ }{\f1\fs20 set_code}{ (}{\f1\fs20 code_explainer.py:119-121}{) drops its Python reference and then creates a new }{\f1\fs20 Highlighter}{ on the same document. }{\f1\fs20 QSyntaxHighlighter(doc)}{ makes the document its Qt parent, so the old highlighter is not destroyed. It stays attached, and every file you open adds another one, each with its own language. The fix is to call }{\f1\fs20 self.highlighter.setDocument(None)}{ (or }{\f1\fs20 deleteLater()}{) on the old one before replacing it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Preprocessor lines inside a block comment (L116-L119).}{ This check runs before the previous state is looked at. A line starting with }{\f1\fs20 #}{ inside a C }{\f1\fs20 /* ... */}{ comment resets the state to 0, and the rest of the comment loses its colour. A }{\f1\fs20 /*}{ opened on a directive line (}{\f1\fs20 #define X /* ...}{) is also never tracked. Fix: check the incoming state first, or only take the preprocessor shortcut when }{\f1\fs20 previousBlockState()}{ isn't }{\f1\fs20 IN_BLOCK}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b HTML reuses the JS rules for everything:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 //}{ in plain text (}{\f1\fs20 see http://x.com}{) turns the rest of the line into a comment.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {An apostrophe in prose (}{\f1\fs20 don't}{) colours the rest of the line as a string.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Words like }{\f1\fs20 in}{, }{\f1\fs20 for}{, }{\f1\fs20 with}{, }{\f1\fs20 this}{ and }{\f1\fs20 new}{ are bold in body text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 <!-- -->}{ comments are not recognised.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b C++ digit separators.}{ In }{\f1\fs20 1'000'000}{, the }{\f1\fs20 '000'}{ part is coloured as a string.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Multi-line strings in other languages aren't tracked:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Go raw strings in backticks (the }{\f1\fs20 js}{ flag excludes Go).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Java, Kotlin and Swift }{\f1\fs20 """}{ text blocks are read as an empty }{\f1\fs20 ""}{ followed by a string that runs to the end of the line.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Rust and C++ raw strings (}{\f1\fs20 r#"..."#}{, }{\f1\fs20 R"(...)"}{) and C# verbatim strings }{\f1\fs20 @"..."}{ also go wrong. In verbatim strings a backslash is a literal character, but }{\f1\fs20 _end_quote}{ treats it as an escape, so }{\f1\fs20 @"C:\\"}{ runs past its closing quote.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Nested block comments}{ (Rust, Swift, Kotlin) close at the first }{\f1\fs20 */}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JS regex literals}{ such as }{\f1\fs20 /"/}{ or }{\f1\fs20 /https?:\\/\\//}{ can start a false string or comment.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Keyword boundaries.}{ }{\f1\fs20 \\b}{ treats }{\f1\fs20 $}{ as a boundary, so }{\f1\fs20 $this}{ gets a highlighted }{\f1\fs20 this}{. In JS, }{\f1\fs20 get}{ and }{\f1\fs20 set}{ are bold everywhere, including }{\f1\fs20 map.get(...)}{.}\par
+\pard\sa120 {\b Clarity and simplification}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L152: add parentheses, e.g. }{\f1\fs20 (self.py and c == "#") or (...)}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Remove the dead }{\f1\fs20 LINE_COMMENT}{ (L59) and the unused }{\f1\fs20 "pre"}{ key (L62-L65), or actually use them. Moving comment syntax into a per-language table like }{\f1\fs20 LINE_COMMENT}{ would also make HTML easy to special-case.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L183 packs the Rust char-literal exception into a long condition. A named helper (}{\f1\fs20 _is_rust_lifetime}{) would be easier to read. The regexes at L113 and L183 could be compiled once at module level, although }{\f1\fs20 re}{'s cache makes this a style point rather than a performance one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The three "resume open construct" branches (L125-L149) repeat the same find, colour, carry-or-advance pattern. A table mapping each state to its closing delimiter would shrink them to one branch.}\par
+}

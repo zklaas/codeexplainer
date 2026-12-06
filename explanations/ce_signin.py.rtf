@@ -1,0 +1,155 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 ce_signin.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 ce_signin.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:27 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs24 What this file does}\par
+\pard\sa120 {Signing in to Claude normally happens in a terminal. You pick an account type, open a long web link, sign in in your browser, and paste a code back into the terminal. This file lets the Code Explainer window do those steps for you, so you never need to open a terminal.}\par
+\pard\sa120 {It does this by }{\b pretending to be a terminal}{. It starts the }{\f1\fs20 claude-code-explainer-docker}{ program, watches the text that program prints, and "types" keys back to it, much as a person would. The docstring at the top (L1-L12) lists the five steps.}\par
+\pard\sa120 {The file is used from the sign-in dialog in }{\f1\fs20 code_explainer.py:211-314}{. That dialog creates a }{\f1\fs20 Session}{, calls }{\f1\fs20 start()}{ to get the link, calls }{\f1\fs20 finish(code)}{ with the code the person pasted, and calls }{\f1\fs20 stop()}{ if they cancel. It runs these calls on background threads (}{\f1\fs20 threading.Thread}{), because each one can take many seconds.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports (L14-L27)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 from __future__ import annotations}{ (L14) lets type hints like }{\f1\fs20 str | None}{ work on older Python versions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The standard-library modules each have one job here:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 pty}{, }{\f1\fs20 fcntl}{, }{\f1\fs20 termios}{, }{\f1\fs20 struct}{: create a fake terminal and set its size}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 subprocess}{: start the Claude program}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 os}{: read and write raw bytes}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 select}{: wait until there is output to read}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 signal}{: stop the program forcefully if needed}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 re}{: regular expressions, which are text patterns}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 time}{: timeouts}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 import ce_claude as review}{ (L27) loads another file of this app and gives it the shorter name }{\f1\fs20 review}{. This file uses these things from it:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 review.launcher()}{ (}{\f1\fs20 ce_claude.py:101}{) finds the installed }{\f1\fs20 claude-code-explainer-docker}{ program, or returns }{\f1\fs20 None}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 review.SIGNIN_DIR}{ (}{\f1\fs20 ce_claude.py:46}{) is a folder, }{\f1\fs20 \u8230?/code-explainer/signin}{, used as an empty workspace.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 review.signin_expiry()}{ (}{\f1\fs20 ce_claude.py:125}{) reads }{\f1\fs20 credentials.json}{ and returns when the saved sign-in expires, or }{\f1\fs20 0}{ if there is none.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 review.signin_state()}{ (}{\f1\fs20 ce_claude.py:133}{) returns a pair such as }{\f1\fs20 ("ok", "Signed in to Claude")}{. The possible states are }{\f1\fs20 ok}{, }{\f1\fs20 renews}{, }{\f1\fs20 expired}{ and }{\f1\fs20 none}{.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Cleaning terminal output (L29-L34)}\par
+\pard\sa120 {Terminal programs mix their text with invisible }{\b ANSI escape codes}{. These are byte sequences starting with }{\f1\fs20 \\x1b}{ (the Esc character) that move the cursor, change colours, and so on.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ANSI}{ (L29) is a compiled regular expression that matches those codes. The }{\f1\fs20 rb"\u8230?"}{ prefix makes it a }{\i raw bytes}{ pattern: backslashes are kept literally, and the pattern works on }{\f1\fs20 bytes}{ rather than }{\f1\fs20 str}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 URL}{ (L30) matches a sign-in link (}{\f1\fs20 https://\u8230?oauth/authorize?\u8230?}{). It isn't actually used: L108 writes out a similar pattern directly.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _clean(b)}{ (L33-L34) removes the escape codes, turns the bytes into text with }{\f1\fs20 .decode("utf-8", "replace")}{ (bytes it can't decode become }{\f1\fs20 \u-3?}{ instead of causing an error), and removes }{\f1\fs20 \\r}{ carriage returns. The leading underscore is a Python convention meaning "internal helper".}\par
+\pard\sb240\sa80\keepn{\b\fs24 The Session class (L37-L44)}\par
+\pard\sa120 {One }{\f1\fs20 Session}{ object is one sign-in attempt. }{\f1\fs20 __init__}{ sets up four things:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 log}{: a function for progress messages. It defaults to }{\f1\fs20 print}{, and the GUI replaces it with its own function.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 proc}{: the running program.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 fd}{: the "file descriptor", a number the operating system uses to identify the fake terminal.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 buf}{: all the bytes read so far.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _read: waiting for something to appear (L46-L67)}\par
+\pard\sa120 {This is the core helper. It keeps reading output for up to }{\f1\fs20 seconds}{. If you pass a pattern in }{\f1\fs20 until}{, it returns as soon as that pattern shows up.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 start = len(self.buf)}{ (L49) remembers where this call began, so it only searches the new output.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 self.proc.poll()}{ (L52) checks whether the program has exited without waiting for it. It returns }{\f1\fs20 None}{ while the program is still running.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 select.select([self.fd], [], [], 0.3)}{ (L54) waits up to 0.3 seconds for data to become readable. This stops the loop from spinning and wasting CPU.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 os.read(self.fd, 65536)}{ (L57) reads up to 64 KB of raw bytes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L64 searches twice: once in the cleaned text, and once with spaces and tabs removed. Claude Code sometimes draws a gap between words by moving the cursor instead of printing a space. After the escape codes are removed, "Select login method" can become "Selectloginmethod". That is also why the patterns use }{\f1\fs20  ?}{, an optional space.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 re.S}{ makes }{\f1\fs20 .}{ in a pattern also match line breaks.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 m.group(0)}{ returns the whole matched text.}\par
+\pard\sa120 {\f1\fs20 recent(n)}{ (L69-L70) returns the last }{\f1\fs20 n}{ characters of cleaned output. It is used in error messages so the person can see what Claude was showing.}\par
+\pard\sb240\sa80\keepn{\b\fs24 start: getting the sign-in link (L72-L111)}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Find the program}{ (L74-L76). If it isn't installed, }{\f1\fs20 raise RuntimeError(...)}{ stops here with an error the GUI can display.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Prepare a folder}{ (L77-L78). }{\f1\fs20 mkdir(parents=True, exist_ok=True)}{ creates the folder and any missing parent folders, and doesn't complain if it already exists. A }{\f1\fs20 prompt.md}{ file containing }{\f1\fs20 /login}{ is written there so that Claude starts directly on its login command.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Create the fake terminal}{ (L79-L82).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 pty.openpty()}{ returns two ends of a pseudo-terminal. The }{\i master}{ end is for this script, and the }{\i slave}{ end is for the program.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 ioctl(..., TIOCSWINSZ, ...)}{ call tells the terminal it is 50 rows by 1000 columns. }{\f1\fs20 struct.pack("HHHH", \u8230?)}{ packs four small integers into the binary layout the operating system expects.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The very wide terminal is deliberate: the long link then fits on one line and isn't broken across lines.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 env = dict(os.environ, COLUMNS=\u8230?)}{ copies the current environment variables and adds a few more.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b Start Claude}{ (L83-L89).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 subprocess.Popen}{ starts the launcher with the folder and the prompt file. All three of its streams (input, output and errors) are connected to the slave end.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 start_new_session=True}{ puts the program in its own process group, so that L175 can later stop it together with everything it started.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {After that, the parent closes its copy of the slave end (L88) and keeps only the master end.}\par
+\pard\li720\fi-360\sa40 5.\tab {\b Get through the welcome screens}{ (L94-L105).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {On a first run, Claude Code may first ask for a colour theme or say "press Enter".}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The loop waits for either one of those screens or the login-method screen. On a welcome screen, it pauses one second and presses Enter (}{\f1\fs20 b"\\r"}{, which is what the Enter key sends) to accept the default.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Once the text contains "method", the loop exits with }{\f1\fs20 break}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The whole process has a 150-second limit.}\par
+\pard\li720\fi-360\sa40 6.\tab {\b Choose the account type and get the link}{ (L106-L111). Pressing Enter picks the first option, "Claude account with subscription". The code then waits up to 40 seconds for an }{\f1\fs20 oauth/authorize}{ link and returns it, and the GUI shows it with an Open button.}\par
+\pard\sb240\sa80\keepn{\b\fs24 finish: submitting the code (L113-L140)}\par
+\pard\li720\fi-360\sa40 1.\tab {It records the current expiry date (}{\f1\fs20 before}{, L119), then types the pasted code followed by Enter (L121). }{\f1\fs20 .strip()}{ removes stray spaces and newlines from the pasted text, and }{\f1\fs20 .encode()}{ turns the text into bytes.}\par
+\pard\li720\fi-360\sa40 2.\tab {It waits up to 60 seconds for words that suggest success or failure (L123-L124) and keeps a copy of the screen.}\par
+\pard\li720\fi-360\sa40 3.\tab {It presses Enter once more, in case Claude shows "Press Enter to continue", then quits Claude with }{\f1\fs20 _quit()}{ (L130). Claude needs to exit because the launcher only saves the sign-in to }{\f1\fs20 credentials.json}{ when it ends.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b It judges the result from the saved file, not from the words on screen}{ (L131-L135). The docstring explains that an earlier version misread success as failure.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The sign-in worked if the state is }{\f1\fs20 ok}{ or }{\f1\fs20 renews}{ }{\b and}{ the expiry is now later than before.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the state is }{\f1\fs20 ok}{ but the expiry didn't change, the person was already signed in.}\par
+\pard\li720\fi-360\sa40 5.\tab {Otherwise it explains the failure (L136-L140).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the screen showed "invalid", "oauth error" or "failed", the code was most likely rejected: codes work only once and only for a few minutes.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {In any other case, the message says the sign-in was not saved.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Either way, the last thing Claude showed is added. L137-L139 use Python's one-line }{\f1\fs20 A if condition else B}{ form to pick between the two messages.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The function returns a tuple, }{\f1\fs20 (True/False, message)}{.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _keys: typing slowly on purpose (L142-L150)}\par
+\pard\sa120 {This helper sends some bytes, then reads output for a short pause so Claude has time to react. The docstring explains why keys are sent separately:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Esc followed immediately by }{\f1\fs20 /}{ looks like a single Alt+/ keypress.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Text and Enter arriving together look like a paste, not a typed command.}\par
+\pard\sa120 {\f1\fs20 try/except OSError: return}{ quietly gives up if the terminal is already closed.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _quit: stopping Claude politely, then firmly (L152-L178)}\par
+\pard\sa120 {It tries three ways, each more forceful than the last:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Polite}{ (L157-L165). It presses Esc (}{\f1\fs20 \\x1b}{) to leave any menu, then Ctrl+U (}{\f1\fs20 \\x15}{) to clear the input line. Then it types }{\f1\fs20 /exit}{ and Enter, and waits up to 20 seconds. }{\f1\fs20 proc.wait(timeout=20)}{ raises }{\f1\fs20 subprocess.TimeoutExpired}{ if the program is still running, and the }{\f1\fs20 except \u8230? pass}{ lets the code continue to the next method.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Firmer}{ (L166-L173). It presses Ctrl+C (}{\f1\fs20 \\x03}{) twice, which is how Claude Code quits.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Forced}{ (L174-L178). }{\f1\fs20 os.killpg(..., signal.SIGTERM)}{ sends a termination signal to the whole process group. That group exists because of }{\f1\fs20 start_new_session=True}{ at L86. According to the docstring, the launcher still saves the sign-in while it cleans up.}\par
+\pard\sb240\sa80\keepn{\b\fs24 stop: cancel or clean up (L180-L190)}\par
+\pard\sa120 {If Claude is still running, }{\f1\fs20 stop}{ quits it. It then closes the master end of the terminal and sets }{\f1\fs20 fd}{ to }{\f1\fs20 None}{, so that it is never closed twice. The GUI calls this when the sign-in window closes (}{\f1\fs20 code_explainer.py:314}{).}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 10:29 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_signin.py: signing in to Claude by driving the terminal UI}\par
+\pard\sa120 {This module signs a user in to Claude without them touching a terminal. It starts the }{\f1\fs20 claude-code-explainer-docker}{ launcher on a pseudo-terminal and acts as the user: it reads the screen, presses keys, picks out the OAuth link, and types in the code the user pastes. The GUI side is }{\f1\fs20 code_explainer.py:211-316}{. That code runs }{\f1\fs20 Session.start()}{ and }{\f1\fs20 Session.finish()}{ on worker threads (}{\f1\fs20 code_explainer.py:268}{, }{\f1\fs20 :293}{). When the dialog closes, it calls }{\f1\fs20 stop()}{ on a background thread if the process is still alive (}{\f1\fs20 code_explainer.py:313-314}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 Module docstring and imports (L1-L27)}\par
+\pard\sa120 {The docstring lists the five-step script the class follows. The imports are the low-level POSIX tools for running a program on a pty: }{\f1\fs20 pty}{, }{\f1\fs20 termios}{, }{\f1\fs20 fcntl}{, }{\f1\fs20 select}{, }{\f1\fs20 struct}{, plus }{\f1\fs20 signal}{ for killing a process group. }{\f1\fs20 ce_claude}{ is imported as }{\f1\fs20 review}{. This module uses these things from it:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 launcher()}{ (}{\f1\fs20 ce_claude.py:101}{): the launcher's path, found on }{\f1\fs20 PATH}{ or in }{\f1\fs20 ~/.local/bin}{. It returns }{\f1\fs20 None}{ on anything other than Linux.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 SIGNIN_DIR}{ (}{\f1\fs20 ce_claude.py:46}{): }{\f1\fs20 <data dir>/signin}{, an empty working folder.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_expiry()}{ (}{\f1\fs20 ce_claude.py:125}{): }{\f1\fs20 claudeAiOauth.expiresAt}{ from the launcher's }{\f1\fs20 credentials.json}{, converted to seconds, or 0 if it can't be read.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_state()}{ (}{\f1\fs20 ce_claude.py:133}{): returns }{\f1\fs20 ok}{, }{\f1\fs20 renews}{, }{\f1\fs20 expired}{ or }{\f1\fs20 none}{, with a message. It reports }{\f1\fs20 ok}{ without checking anything if }{\f1\fs20 ANTHROPIC_API_KEY}{ is set.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Regexes and _clean (L29-L34)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ANSI}{ (L29) works on bytes. It removes CSI sequences (cursor moves, colours, private modes such as }{\f1\fs20 ?2004h}{), OSC sequences ending in BEL or ST (window titles, hyperlinks), charset selection (}{\f1\fs20 ESC ( B}{), and the single-character escapes }{\f1\fs20 ESC = > 7 8}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 URL}{ (L30) is a compiled pattern for the authorize link. Nothing uses it; L108 repeats the pattern inline instead.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _clean}{ (L33-L34) strips the escapes, decodes the bytes leniently, and drops }{\f1\fs20 \\r}{. The result is plain text that regexes can search.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Session.__init__ (L37-L44)}\par
+\pard\sa120 {The session holds the child process, the master side of the pty, and }{\f1\fs20 buf}{, which accumulates every byte the child has ever written. }{\f1\fs20 log}{ is a progress callback; the GUI replaces it with its status-label setter before each call.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _read: wait for output, optionally until a pattern appears (L46-L67)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L49 records where the buffer stood when the call began, so a match can only come from output that arrived during this call.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The loop (L51-L59) polls with }{\f1\fs20 select}{ every 0.3 s and stops early if the child has exited or the read fails. Linux returns }{\f1\fs20 EIO}{ from the master once the slave side has closed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {After each chunk arrives, it cleans everything read since the call began and searches it (L60-L66). It searches twice: once as is, and once with spaces and tabs removed. The comment at L62-L63 explains why: Claude Code's Ink renderer often places words with cursor moves rather than spaces. Once the escapes are stripped, "Select login method" can come out as "Selectloginmethod". This is also why every pattern at L97 writes its spaces as }{\f1\fs20  ?}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {With no pattern, }{\f1\fs20 _read(n)}{ just drains output for }{\f1\fs20 n}{ seconds and works as a "let the UI settle" pause.}\par
+\pard\sa120 {\f1\fs20 recent()}{ (L69-L70) returns the last }{\f1\fs20 n}{ characters of cleaned output. Error messages use it to show what was on screen.}\par
+\pard\sb240\sa80\keepn{\b\fs24 start: launch and get the sign-in link (L72-L111)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Setup (L74-L78):}{ fail if the launcher isn't installed, then write }{\f1\fs20 prompt.md}{ containing }{\f1\fs20 /login}{. The launcher's }{\f1\fs20 --prompt-file}{ option submits that file as the first message (}{\f1\fs20 claude-code-explainer-docker:37}{), so Claude Code opens straight on the login flow.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The pty (L79-L82):}{ the window is set to 50\u215?1000 with }{\f1\fs20 TIOCSWINSZ}{, and }{\f1\fs20 COLUMNS}{/}{\f1\fs20 LINES}{ are set to match, so the long OAuth URL is printed on one line instead of being wrapped. Wrapping would break the }{\f1\fs20 \\S+}{ match. The pty matters for another reason too: the launcher checks }{\f1\fs20 sys.stderr.isatty()}{ (}{\f1\fs20 claude-code-explainer-docker:1239}{), and without a tty it might try to open an xterm.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Spawn (L83-L89):}{ the slave end becomes stdin, stdout and stderr. }{\f1\fs20 start_new_session=True}{ puts the launcher in its own process group, which }{\f1\fs20 _quit}{ relies on for }{\f1\fs20 killpg}{. The parent closes its copy of the slave (L88) so that }{\f1\fs20 EIO}{/EOF arrives on the master when the child exits.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Getting through first-run screens (L94-L105):}{ on a first run, Claude Code may show a theme picker or "press Enter" before the login-method menu. The loop waits for any of those prompts. If the match contains "method", the login menu has appeared. Otherwise it waits a second and presses Enter to accept the default. The overall budget is 150 s.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Choosing the subscription option and reading the link (L107-L111):}{ Enter picks option 1, "Claude account with subscription", which is already highlighted. The code then waits up to 40 s for an }{\f1\fs20 oauth/authorize?\u8230?}{ URL and returns it. The GUI opens it in the browser (}{\f1\fs20 code_explainer.py:282}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 finish: submit the code and check the result (L113-L140)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L119 records the credential expiry before anything happens. L121 types the code followed by CR.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L123-L124 wait up to 60 s for wording that means success or failure. As the docstring says, this match is only used to word an error message. It does not decide whether sign-in worked.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L125-L130 save the visible screen, press Enter in case a "Press Enter to continue" prompt is showing, and quit. The launcher writes }{\f1\fs20 credentials.json}{ only when the session ends, which is why the code quits before checking.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b What counts as success (L131-L135):}{ the stored sign-in is }{\f1\fs20 ok}{ or }{\f1\fs20 renews}{, and its expiry is later than before. If the state is }{\f1\fs20 ok}{ but the expiry didn't change, it still reports success, with "(it was already current)".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Failure (L136-L140):}{ if the earlier match looked like an invalid code or OAuth error, the message explains that codes work once and expire within minutes. Otherwise it says the sign-in was not saved. Either way the saved screen is appended.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _keys: send keys with pauses (L142-L150)}\par
+\pard\sa120 {Each write is followed by a }{\f1\fs20 _read}{ pause. The docstring gives two reasons the keys must arrive separately:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {An ESC immediately followed by }{\f1\fs20 /}{ is read as Alt+/.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Text that arrives together with its CR is treated as a paste rather than a submitted command.}\par
+\pard\sa120 {A failed write is ignored; the child has probably already exited.}\par
+\pard\sb240\sa80\keepn{\b\fs24 _quit: three ways to end the session (L152-L178)}\par
+\pard\sa120 {Each step waits up to 20 s for the process to exit before trying the next.}\par
+\pard\li720\fi-360\sa40 1.\tab {ESC to leave any menu, Ctrl+U to clear the input line, then }{\f1\fs20 /exit}{ and Enter as separate writes (L157-L163).}\par
+\pard\li720\fi-360\sa40 2.\tab {Ctrl+C twice, which is Claude Code's own quit shortcut (L167-L171).}\par
+\pard\li720\fi-360\sa40 3.\tab {\f1\fs20 SIGTERM}{ to the whole process group (L175-L176). According to the docstring, the launcher saves the credentials and removes its containers while handling this.}\par
+\pard\sb240\sa80\keepn{\b\fs24 stop: cancel and release the pty (L180-L190)}\par
+\pard\sa120 {\f1\fs20 stop}{ quits the child if it is still running, then closes the master fd. It is used for cancellation when the dialog closes.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The link can be cut short (L108, L64-L66).}{ }{\f1\fs20 _read}{ returns as soon as the regex matches anything. If the URL arrives in two }{\f1\fs20 os.read}{ chunks, }{\f1\fs20 [^\\s]+}{ matches only the first part, and the user is sent to a broken authorize URL. That is likely with a URL of several hundred characters drawn by a terminal UI. Requiring the link to be followed by a terminator (}{\f1\fs20 (?=\\s)}{) fixes it, or so does reading for a short quiet period after the first match and matching again.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The space-stripped search can join the URL to the next word.}{ In the second search at L64, the text after the URL is pulled up against it whenever it was separated by spaces rather than a newline, and }{\f1\fs20 \\S+}{ then takes that text as part of the link. The 1000-column window makes a newline likely after the URL, but nothing guarantees one. Matching the link only against the unstripped text would be safer.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 URL}{\b  (L30) is never used.}{ Either use it at L108 or delete it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The master fd leaks after a normal finish.}{ }{\f1\fs20 finish}{ ends the process but doesn't close }{\f1\fs20 self.fd}{. The dialog only calls }{\f1\fs20 stop()}{ while the process is alive (}{\f1\fs20 code_explainer.py:313}{), so the descriptor stays open. }{\f1\fs20 finish}{ could call }{\f1\fs20 self.stop()}{ instead of }{\f1\fs20 self._quit()}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unhandled }{\f1\fs20 OSError}{\b  on writes.}{ L103, L107, L121 and L128 call }{\f1\fs20 os.write}{ directly. If Claude has exited, for example because the launcher failed or the user cancelled, they raise }{\f1\fs20 EIO}{, and the user sees "Something went wrong" instead of the explanatory message. }{\f1\fs20 _keys}{ already swallows this error. Routing these writes through }{\f1\fs20 _keys}{, or catching the error, would be more consistent.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The }{\f1\fs20 start}{\b  timeout is soft.}{ L96 waits at least 5 s per attempt, and L104 checks the deadline only after a keypress. The real limit is therefore a bit over 150 s. There is no actual bug, but checking the deadline at the top of the loop would make the limit exact.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The }{\f1\fs20 finish}{\b  result can mislead.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {When }{\f1\fs20 ANTHROPIC_API_KEY}{ is set, }{\f1\fs20 signin_state()}{ always returns }{\f1\fs20 ok}{ (}{\f1\fs20 ce_claude.py:135}{), so a rejected code is reported as "Signed in \u8230? (it was already current)".}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The same message appears if credentials were already valid and the new code failed. That is arguably harmless, but the failure reason is lost.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 signin_state}{ also treats a missing }{\f1\fs20 expiresAt}{ as }{\f1\fs20 ok}{ (}{\f1\fs20 ce_claude.py:142}{), which the }{\f1\fs20 > before}{ comparison doesn't account for.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The broad success pattern (L123).}{ }{\f1\fs20 success}{ and }{\f1\fs20 failed to}{ can match unrelated text. Because }{\f1\fs20 hit}{ only affects how the error is worded, the risk is low.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Repeated work in }{\f1\fs20 _read}{\b  (L61).}{ Each new chunk re-cleans and re-searches everything read since the call began, twice. That is quadratic, but fine at these output sizes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b No controlling terminal.}{ }{\f1\fs20 start_new_session}{ calls }{\f1\fs20 setsid}{, but the slave is inherited rather than opened afterwards, so the child has no controlling tty. Keys such as }{\f1\fs20 \\x03}{ still reach Claude Code because it reads raw input, but nothing sends }{\f1\fs20 SIGINT}{/}{\f1\fs20 SIGWINCH}{. This works now; it is worth knowing if the launcher ever opens }{\f1\fs20 /dev/tty}{. Using }{\f1\fs20 pty.fork()}{ or a }{\f1\fs20 preexec_fn}{ that calls }{\f1\fs20 TIOCSCTTY}{ would make the setup behave like a normal terminal.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Depends on UI wording.}{ The prompt regexes at L97 and the assumption at L107 that option 1 is already selected both depend on Claude Code's exact wording and menu order. A UI change shows up as the "did not reach its sign-in screen" error, which at least includes the screen contents, so it can be diagnosed.}\par
+}

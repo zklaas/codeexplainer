@@ -1,0 +1,238 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 ce_export.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 ce_export.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 11:03.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 11:02 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs24 What this file does}\par
+\pard\sa120 {Code Explainer saves each explanation it produces. This module turns those saved explanations into }{\b documents}{ you can open in other programs. It does two jobs:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Export one explanation}{ as a document, with a title, the code it covers and the explanation text.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Keep an "archive"}{: for each code file that has explanations, one document that gathers }{\i all}{ of them. It is rebuilt every time an explanation of that file is saved or deleted.}\par
+\pard\sa120 {Each document is first written as }{\b Markdown}{, plain text with simple markup like }{\f1\fs20 # Heading}{ and }{\f1\fs20 *italic*}{. It can then be converted to RTF (Word, WordPad), ODT (LibreOffice), HTML, or kept as Markdown. The conversion uses }{\b Qt}{ (through the PyQt6 library), a toolkit for desktop programs that can read Markdown and lay it out as formatted text.}\par
+\pard\sa120 {The file has four parts: setup (L19-L35), }{\b composing}{ the Markdown (L38-L132), }{\b writing}{ it in a chosen format (L135-L319), and managing }{\b the archive}{ folder (L322-L391).}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Setup (L1-L35)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L1-L17}{ is a }{\i docstring}{, a string at the top of a module that describes it. Python stores it but doesn't run it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L19}{ }{\f1\fs20 from __future__ import annotations}{ makes Python treat type hints like }{\f1\fs20 -> Path}{ as plain notes. It doesn't evaluate them when the function is defined.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L21-L28}{ are imports. }{\f1\fs20 os}{, }{\f1\fs20 re}{ (regular expressions), }{\f1\fs20 time}{ and }{\f1\fs20 pathlib.Path}{ (an object for file paths) come from the standard library. }{\f1\fs20 ce_claude}{ (imported under the short name }{\f1\fs20 cc}{) and }{\f1\fs20 ce_scan}{ are other modules in this application. (}{\f1\fs20 json}{, L21, is imported but never used here.)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L30-L31}{ }{\f1\fs20 FORMATS}{ is a list of }{\i tuples}{, fixed pairs of values: a file extension and the label shown in a "Save as" dialog.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L32}{ is a }{\i list comprehension}{, a compact way to build a list. }{\f1\fs20 [k for k, _ in FORMATS]}{ takes the first item of each pair, which gives }{\f1\fs20 ["rtf", "odt", "html", "md"]}{. The }{\f1\fs20 _}{ is a name for "a value I don't need".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L33-L34}{ pick the archive folder. If the environment variable }{\f1\fs20 CODE_EXPLAINER_ARCHIVE}{ is set, that folder is used. Otherwise the }{\f1\fs20 or}{ falls through to }{\f1\fs20 ~/Documents/CodeExplainer/archive}{. With }{\f1\fs20 Path}{, the }{\f1\fs20 /}{ operator joins path pieces.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L35}{ builds a dictionary that maps a level key to its display name, e.g. }{\f1\fs20 "beginner"}{ to }{\f1\fs20 "Beginner"}{. It merges two sources with }{\f1\fs20 \{**a, **b\}}{ (the }{\f1\fs20 **}{ unpacks a dictionary into a new one):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cc.LEVELS}{ holds the current levels as 3-tuples (}{\f1\fs20 ce_claude.py:51}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cc.OLD_LEVELS}{ holds older styles that are still displayed (}{\f1\fs20 ce_claude.py:64}{).}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Composing the Markdown (L38-L132)}\par
+\pard\sb240\sa80\keepn{\b\fs22 Small helpers}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _fence}{\b  (L39-L40)}{ wraps code in a Markdown }{\i code fence}{ (}{\f1\fs20 ```python \u8230? ```}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ce_scan.FENCE.get(lang, '')}{ looks up the fence's language tag. }{\f1\fs20 .get}{ returns }{\f1\fs20 ''}{ if the language isn't in the table.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cc.numbered}{ (}{\f1\fs20 ce_claude.py:209}{) puts a line number and }{\f1\fs20 |}{ in front of each line, padded so the numbers line up.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The leading underscore in the name is a convention that means "internal to this module".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _code_for}{\b  (L43-L60)}{ finds the code that a saved explanation (}{\f1\fs20 rec}{, a dictionary) was about. It returns three values at once as a tuple: the code, its first line number, and whether the code has changed since.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L45: }{\f1\fs20 rec.get("lines") or (0, 0)}{ falls back to }{\f1\fs20 (0, 0)}{ if there are no line numbers. }{\f1\fs20 a, b = \u8230?}{ }{\i unpacks}{ the pair into two variables.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L48-L52: if the code was saved with the explanation, that copy is used. Otherwise the current file is read and cut down to lines }{\f1\fs20 a}{\u8211?}{\f1\fs20 b}{:}\par
+\pard\li1440\fi-360\sa40 \bullet\tab {\f1\fs20 ce_scan.read_text}{ (}{\f1\fs20 ce_scan.py:110}{) reads the file, trying UTF-8 first and then Latin-1.}\par
+\pard\li1440\fi-360\sa40 \bullet\tab {\f1\fs20 .split("\\n")}{ breaks the text into lines.}\par
+\pard\li1440\fi-360\sa40 \bullet\tab {\f1\fs20 [a - 1:b]}{ is a }{\i slice}{. It uses }{\f1\fs20 a - 1}{ because list positions start at 0 and line numbers start at 1.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L55-L59 read the file again to see whether those lines still match. }{\f1\fs20 try}{/}{\f1\fs20 except OSError}{ catches file errors such as a missing file. If the file can't be read, the code counts as "changed".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _meta}{\b  (L63-L69)}{ builds a subtitle like }{\f1\fs20 Beginner \u183? explained 2026-12-04 10:30 \u183? opus}{. }{\f1\fs20 time.localtime}{ turns the saved timestamp (seconds since 1970) into a date, and }{\f1\fs20 time.strftime}{ formats it. }{\f1\fs20 " \u183? ".join(bits)}{ puts a separator between the parts.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _body}{\b  (L72-L77)}{ gets the explanation plus its follow-up questions and answers from }{\f1\fs20 cc.full_markdown}{ (}{\f1\fs20 ce_claude.py:465}{). Because the explanation sits under the document's own headings, its headings are pushed down a level or two.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The regular expression }{\f1\fs20 ^(#\{1,5\}) }{ matches 1 to 5 }{\f1\fs20 #}{ signs at the start of a line. }{\f1\fs20 (?m)}{ makes }{\f1\fs20 ^}{ match at the start of }{\i every}{ line, not only the first.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A }{\f1\fs20 lambda}{ (a small unnamed function) builds the replacement with more }{\f1\fs20 #}{s. }{\f1\fs20 min(6, \u8230?)}{ stops at 6 because Markdown has no heading level 7.}\par
+\pard\sb240\sa80\keepn{\b\fs22 One explanation (L80-L88)}\par
+\pard\sa120 {\f1\fs20 explanation_markdown}{ builds a list of text pieces (}{\f1\fs20 parts}{) in this order:}\par
+\pard\li720\fi-360\sa40 1.\tab {the title}\par
+\pard\li720\fi-360\sa40 2.\tab {the italic subtitle}\par
+\pard\li720\fi-360\sa40 3.\tab {the numbered code, if there is any}\par
+\pard\li720\fi-360\sa40 4.\tab {the explanation, with headings shifted one level down}\par
+\pard\sa120 {\f1\fs20 "\\n".join(parts)}{ glues the pieces together with line breaks. The parameters }{\f1\fs20 code=None, first=None}{ are }{\i default values}{: a caller can pass the code itself, and if it doesn't, the function looks it up with }{\f1\fs20 _code_for}{.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Ordering and the archive document (L91-L132)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _sort_key}{\b  (L91-L97)}{ decides the order of sections. Python's }{\f1\fs20 sorted}{ compares tuples item by item, so:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The whole-file explanation (key starting with }{\f1\fs20 "file:"}{) gets }{\f1\fs20 0}{ first and always comes first.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Everything else is ordered by start line }{\f1\fs20 a}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {When two sections start on the same line, }{\f1\fs20 -b}{ puts the }{\i longer}{ range first, so a class comes before a method inside it.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Last comes the level's position in }{\f1\fs20 cc.LEVEL_KEYS}{. Unknown or old levels get 9 and go to the end.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _section_title}{\b  (L123-L132)}{ names each section:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {"The whole file" for a whole-file explanation.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {For a function or class (}{\f1\fs20 "unit:"}{), the part of the title before }{\f1\fs20 " \u8212? "}{, or the last part of the key, followed by "(lines a\u8211?b)".}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise just "Lines a\u8211?b".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 archive_markdown}{\b  (L100-L120)}{ builds the archive document:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {a heading with the file's path, and a line saying which application it belongs to, the language, how many explanations there are and when the document was updated (L103-L106)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {a "Contents" list with one entry per section (L108-L111)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {each section in order (L112-L119): its heading, the subtitle, a warning if the code has changed since it was explained (L115-L116), the code, and the explanation with headings pushed down two levels}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Writing a file (L135-L319)}\par
+\pard\sb240\sa80\keepn{\b\fs22 write (L136-L154)}\par
+\pard\li720\fi-360\sa40 1.\tab {It creates the target folder if needed. }{\f1\fs20 parents=True}{ also creates any missing folders above it, and }{\f1\fs20 exist_ok=True}{ means "don't fail if it already exists".}\par
+\pard\li720\fi-360\sa40 2.\tab {It writes to a temporary file }{\f1\fs20 name.tmp}{ first.}\par
+\pard\li720\fi-360\sa40 3.\tab {It moves that file onto the real name with }{\f1\fs20 os.replace}{ (L153).}\par
+\pard\sa120 {The swap happens in one step, so someone opening the document never sees a half-written file.}\par
+\pard\sa120 {How the content is produced depends on the format:}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Format}}\cell\pard\intbl{\b {\b How it's made}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 md}}\cell\pard\intbl{{the Markdown text as-is}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 html}}\cell\pard\intbl{{Qt lays out the document, then }{\f1\fs20 doc.toHtml()}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 odt}}\cell\pard\intbl{{Qt's }{\f1\fs20 QTextDocumentWriter}{ with format }{\f1\fs20 b"odf"}{ (a }{\i bytes}{ value, which Qt expects here)}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 rtf}{ (default)}}\cell\pard\intbl{{this file's own }{\f1\fs20 to_rtf}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\sa120 {The PyQt6 imports sit }{\i inside}{ the functions (L147, L158). They are only loaded when a document is actually built.}\par
+\pard\sb240\sa80\keepn{\b\fs22 _document (L157-L165)}\par
+\pard\sa120 {This function creates a }{\f1\fs20 QTextDocument}{, Qt's in-memory formatted text. It sets an 11-point sans-serif default font and reads the Markdown with }{\f1\fs20 setMarkdown}{. Then it calls }{\f1\fs20 even_headings}{.}\par
+\pard\sb240\sa80\keepn{\b\fs22 even_headings (L168-L191)}\par
+\pard\sa120 {This works around a Qt problem described in the docstring: when a heading contains a link or }{\f1\fs20 inline code}{, Qt draws the rest of the heading as ordinary small text. The fix:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It goes through the document }{\i block}{ by }{\i block}{. A block is a paragraph, and }{\f1\fs20 doc.begin()}{ / }{\f1\fs20 block.next()}{ / }{\f1\fs20 block.isValid()}{ are how you step through them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {For each heading (}{\f1\fs20 headingLevel() > 0}{) it builds a }{\f1\fs20 QTextCharFormat}{ (a set of character styles) with bold and a size adjustment of }{\f1\fs20 4 - level}{. A level-1 heading gets +3, a level-6 heading gets -2.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A }{\f1\fs20 QTextCursor}{ is like an invisible text selection. L185 extends it to the end of the block (}{\f1\fs20 KeepAnchor}{ keeps the start fixed while moving the end), and }{\f1\fs20 mergeCharFormat}{ applies the styles on top of the existing ones. Links stay links and code stays code.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L191 tells Qt to lay out the whole document again. Without this, a document already on screen could show blank areas (see the comment at L188-L190).}\par
+\pard\sb240\sa80\keepn{\b\fs22 _rtf_text (L194-L216)}\par
+\pard\sa120 {RTF is a plain-text format with its own escape rules, so every character of the text is converted:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 \\}{, }{\f1\fs20 \{}{ and }{\f1\fs20 \}}{ have special meaning in RTF, so they get a backslash in front.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A tab becomes }{\f1\fs20 \\tab}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L202 sends both a newline and an invisible Unicode line-separator character to }{\f1\fs20 \\line}{. The character looks like a space in the listing, but it isn't one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L204 tests for a non-breaking space (U+00A0, which also looks like a normal space) and writes RTF's }{\f1\fs20 \\~}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Ordinary printable ASCII characters (codes 32\u8211?126, found with }{\f1\fs20 ord}{) are kept as they are. Other control characters are dropped.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Anything else is written as }{\f1\fs20 \\uN?}{:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {RTF wants N as a }{\i signed}{ 16-bit number, so codes of 32768 and above have 65536 subtracted (L211).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 ?}{ is a stand-in that older readers show instead.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Characters beyond the 16-bit range, such as most emoji, are split into a UTF-16 "surrogate pair" of two codes (L212-L215). }{\f1\fs20 >> 10}{ and }{\f1\fs20 & 0x3FF}{ take the high and low 10 bits.}\par
+\pard\sb240\sa80\keepn{\b\fs22 to_rtf (L222-L319)}\par
+\pard\sa120 {This walks the laid-out Qt document and writes RTF by hand.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L226-L229}{ is the RTF header. It names two fonts (}{\f1\fs20 \\f0}{ Arial and }{\f1\fs20 \\f1}{ Courier New for code) and a colour table. }{\f1\fs20 \\fs22}{ means 11 pt, because RTF measures font size in half-points. Strings starting with }{\f1\fs20 r"..."}{ are }{\i raw strings}{, where backslashes are kept literally. That's handy here because RTF uses so many of them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 runs}{\b  (L231-L257)}{ is a function defined inside another function. It turns one paragraph into RTF by looking at its }{\i fragments}{, stretches of text with the same formatting:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L238 removes Qt's object-placeholder character }{\f1\fs20 }{ (U+FFFC).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Text counts as code when the font is fixed-pitch or has "mono" in its name (L239).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It adds the matching RTF switches: }{\f1\fs20 \\b}{ bold, }{\f1\fs20 \\i}{ italic, }{\f1\fs20 \\ul}{ underline. Each run goes inside }{\f1\fs20 \{\u8230?\}}{, which limits those switches to that run.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Links become an RTF }{\f1\fs20 HYPERLINK}{ field, shown underlined in colour 2 (blue).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 it += 1}{ moves to the next fragment.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The main loop (L259-L317)}{ handles each block according to what it is:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Tables (L264-L290)}{. A paragraph inside a table belongs to a table that is written as a whole the first time it is met. }{\f1\fs20 seen_tables}{ (a }{\i set}{) remembers which tables are done, using the table's start position as its ID. Each row gets the cell layout (}{\f1\fs20 \\cellx}{ right edges, splitting 9000 twips, about 16 cm, evenly) and bordered cells. The first row is bold as the header. The other paragraphs of the table are then skipped with }{\f1\fs20 continue}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Headings (L295-L297)}{: bold, with a size from }{\f1\fs20 HEADING_SIZES}{ (L219), space above and below, and }{\f1\fs20 \\keepn}{ to keep the heading on the same page as the next paragraph.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b List items (L298-L307)}{: indented by depth, with a "hanging" first line (}{\f1\fs20 \\fi-360}{) so the marker sticks out to the left. The marker is a number for numbered or lettered lists and a bullet otherwise. Lettered lists still get numbers (1., 2., \u8230?), not letters.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Code blocks (L308-L312)}{: Qt marks them as "non-breakable lines". They are written in Courier on a grey background (}{\f1\fs20 \\cbpat3}{, colour 3). After the last line of a code block, a small gap is added.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Horizontal rules (L313-L314)}{ become a paragraph with a bottom border.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Everything else}{ is a normal paragraph (L316).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L318 closes the outer }{\f1\fs20 \{}{ from the header, and the lines are joined into the final RTF text.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 The archive (L322-L391)}\par
+\pard\sb240\sa80\keepn{\b\fs22 archive_dir (L323-L340)}\par
+\pard\sa120 {This finds the application's own archive folder. Two applications can have the same folder name (two different }{\f1\fs20 myapp}{ folders), so each archive folder contains a hidden marker file }{\f1\fs20 .application}{ that holds the full path of the application it belongs to.}\par
+\pard\sa120 {The }{\f1\fs20 while True}{ loop tries }{\f1\fs20 myapp}{, then }{\f1\fs20 myapp-2}{, }{\f1\fs20 myapp-3}{, and so on:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If a candidate has no marker and doesn't exist, it's free, so it is used (L336-L337).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If its marker names this application, it's ours, so it is used (L338-L339).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Otherwise the loop tries the next number.}\par
+\pard\sa120 {\f1\fs20 Path(root).resolve()}{ turns the path into a full absolute path, so the same folder always produces the same text.}\par
+\pard\sb240\sa80\keepn{\b\fs22 _claim and archive_path (L343-L352)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _claim}{ creates the folder and writes the marker file, which claims the folder for this application.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 archive_path}{ gives the document's path, e.g. }{\f1\fs20 archive/myapp/src/main.py.rtf}{. The code file's relative path is kept under the archive folder.}\par
+\pard\sb240\sa80\keepn{\b\fs22 update_archive (L355-L373)}\par
+\pard\sa120 {This rebuilds the archive for one code file:}\par
+\pard\li720\fi-360\sa40 1.\tab {L359 loads all saved explanations for this application with }{\f1\fs20 cc.saved_for_root}{ (}{\f1\fs20 ce_claude.py:442}{, which reads the saved JSON files). It keeps those for this file, leaving out whole-application ("project") explanations.}\par
+\pard\li720\fi-360\sa40 2.\tab {If none are left, it deletes the archive document in every format and returns }{\f1\fs20 None}{ (L362-L366).}\par
+\pard\li720\fi-360\sa40 3.\tab {Otherwise it works out the language, defaulting to }{\f1\fs20 ""}{ through a chain of }{\f1\fs20 or}{s, claims the folder, and writes the document.}\par
+\pard\li720\fi-360\sa40 4.\tab {L370-L372 delete copies in other formats, so only one format is kept at a time.}\par
+\pard\sb240\sa80\keepn{\b\fs22 update_all (L376-L391)}\par
+\pard\sa120 {This rebuilds everything for an application:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L379 collects each file that has explanations, using a }{\i set comprehension}{ }{\f1\fs20 \{\u8230?\}}{ to remove duplicates. }{\f1\fs20 update_archive}{ is then called for each file. L380 uses a }{\i generator expression}{ }{\f1\fs20 (\u8230? for \u8230?)}{ and keeps only the paths that were actually written (}{\f1\fs20 if p}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Whole-application explanations go into a separate document, }{\f1\fs20 _the-whole-application.<ext>}{. Old copies in other formats are removed, and so is the current one if there are no such explanations left (L383-L386).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If any exist, they are combined into one document (L387-L390).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The function returns the list of files it wrote.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 11:03 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_export.py: exporting explanations as documents and keeping the per-file archive}\par
+\pard\sa120 {The module does two jobs:}\par
+\pard\li720\fi-360\sa40 1.\tab {It turns saved explanations into Markdown and writes them out as }{\f1\fs20 .md}{, }{\f1\fs20 .html}{, }{\f1\fs20 .odt}{ or }{\f1\fs20 .rtf}{. It writes RTF itself, by walking Qt's laid-out document.}\par
+\pard\li720\fi-360\sa40 2.\tab {It keeps an }{\b archive}{ outside the project: one document per code file that has saved explanations. A rewrite is triggered from elsewhere whenever an explanation is saved or deleted.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports and constants (L19\u8211?L35)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 FORMATS}{ / }{\f1\fs20 FORMAT_KEYS}{ (L30\u8211?L32): the supported formats, with file-dialog filter strings.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ARCHIVE_ROOT}{ (L33\u8211?L34): the archive folder. The }{\f1\fs20 CODE_EXPLAINER_ARCHIVE}{ environment variable overrides it; otherwise it is }{\f1\fs20 ~/Documents/CodeExplainer/archive}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 LEVEL_NAMES}{ (L35) maps level keys to display names. It merges the current }{\f1\fs20 cc.LEVELS}{ (}{\f1\fs20 beginner}{, }{\f1\fs20 advanced}{, }{\f1\fs20 ce_claude.py:51}{) with the retired }{\f1\fs20 cc.OLD_LEVELS}{ (}{\f1\fs20 overview}{, }{\f1\fs20 steps}{, }{\f1\fs20 review}{, }{\f1\fs20 ce_claude.py:64}{), so older saved explanations still get a label.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Composing Markdown (L38\u8211?L132)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _fence}{ (L39\u8211?L40) builds a fenced code block. It uses the language's fence tag from }{\f1\fs20 ce_scan.FENCE}{ and the code numbered by }{\f1\fs20 cc.numbered}{, which prefixes each line with a right-aligned }{\f1\fs20 N| }{ (}{\f1\fs20 ce_claude.py:209}{). This is the same margin format the explainer itself is given.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _code_for}{ (L43\u8211?L60) returns }{\f1\fs20 (code, first_line, changed)}{ for an explanation of a unit or a line range.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Whole-file records have no }{\f1\fs20 lines}{, so they return empty.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It prefers }{\f1\fs20 rec["code"]}{, the snapshot taken at save time (}{\f1\fs20 ce_claude.py:423}{). If there is none, it reads the current file.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It then re-reads the same line range from disk and compares, to flag code that has changed since it was explained. If the file can't be read, that counts as changed (L58\u8211?L59).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _meta}{ (L63\u8211?L69) builds the italic byline: level name \u183? "explained YYYY-MM-DD HH:MM" \u183? model.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _body}{ (L72\u8211?L77) takes the explanation plus its follow-ups from }{\f1\fs20 cc.full_markdown}{. That function appends each follow-up after a }{\f1\fs20 ---}{ rule as }{\f1\fs20 ### Q: \u8230?}{ (}{\f1\fs20 ce_claude.py:465}{). A regex then pushes every heading down by }{\f1\fs20 heading_shift}{ levels, capped at }{\f1\fs20 ######}{, so the explanation's headings nest under the export's own headings.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 explanation_markdown}{ (L80\u8211?L88) builds a document for a single explanation: }{\f1\fs20 # title}{, the byline, the code (if any), then the body shifted by one level. Callers may pass }{\f1\fs20 code}{/}{\f1\fs20 first}{ in. Otherwise it looks the code up via }{\f1\fs20 _code_for}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _sort_key}{ (L91\u8211?L97) sets the archive order:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The whole file comes first.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Everything else sorts by start line, ascending.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {When two items start on the same line, the longer range comes first (}{\f1\fs20 -b}{), so a class comes before its first method.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Within one unit, items follow the order of }{\f1\fs20 cc.LEVEL_KEYS}{. Old levels share order }{\f1\fs20 9}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 archive_markdown}{ (L100\u8211?L120) builds the archive document for one file:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {an }{\f1\fs20 # rel}{ title and a summary line (application folder name, language, count, update time);}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {a bulleted "Contents" list;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {then one }{\f1\fs20 ##}{ section per record, with its byline, a note if the code has changed, the fenced code, and the body shifted by two levels.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _section_title}{ (L123\u8211?L132) titles each section:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {"The whole file" for }{\f1\fs20 file:}{ keys.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 what (lines a\u8211?b)}{ for }{\f1\fs20 unit:}{ keys. }{\f1\fs20 what}{ is the part of the saved title before " \u8212? ", or else the last }{\f1\fs20 :}{ segment of the key. Keys have the form }{\f1\fs20 unit:rel:qual}{ (}{\f1\fs20 ce_claude.py:185}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 Lines a\u8211?b}{ otherwise.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Writing files (L135\u8211?L191)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 write}{ (L136\u8211?L154) creates the parent directories, writes to }{\f1\fs20 <name>.tmp}{, then }{\f1\fs20 os.replace}{s it over the target, so the write is atomic.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Markdown is written raw.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {HTML is }{\f1\fs20 QTextDocument.toHtml()}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {ODT uses }{\f1\fs20 QTextDocumentWriter}{ with format }{\f1\fs20 b"odf"}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Any other value}{ of }{\f1\fs20 fmt}{ falls through to RTF, written as ASCII. That is safe because }{\f1\fs20 _rtf_text}{ escapes everything outside ASCII.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {PyQt imports are deferred, so the module loads without Qt until a rendered format is needed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _document}{ (L157\u8211?L165) makes a }{\f1\fs20 QTextDocument}{ with an 11 pt sans default font, loads the Markdown with }{\f1\fs20 setMarkdown}{, and fixes the headings.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 even_headings}{ (L168\u8211?L191) works around a Qt Markdown-reader quirk: after a link or inline code in a heading, the rest of the heading falls back to body formatting. For each heading block it merges bold plus a }{\f1\fs20 FontSizeAdjustment}{ of }{\f1\fs20 4 - level}{ (h1 \u8594? +3 \u8230? h6 \u8594? \u8722?2) across the whole block. }{\f1\fs20 mergeCharFormat}{ keeps anchors and the fixed-pitch font. L191 marks the whole document dirty so a pane that is already showing it re-lays it out completely. The comment explains why: lazy layout otherwise leaves blank space.}\par
+\pard\sb240\sa80\keepn{\b\fs24 RTF output (L194\u8211?L319)}\par
+\pard\sa120 {\f1\fs20 _rtf_text}{ (L194\u8211?L216) escapes text character by character:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 \\}{, }{\f1\fs20 \{}{ and }{\f1\fs20 \}}{ are backslash-escaped.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Tab becomes }{\f1\fs20 \\tab}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L202 tests for }{\b U+2028}{ (Qt's in-block line separator) or }{\f1\fs20 \\n}{, and writes }{\f1\fs20 \\line}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L204 tests for }{\b U+00A0}{ (no-break space) and writes }{\f1\fs20 \\~}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Both of those characters look like ordinary spaces on screen. They are the real Unicode characters in the file, not spaces.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Other control characters are dropped.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Non-ASCII characters become }{\f1\fs20 \\uN?}{. N is signed 16-bit, and the }{\f1\fs20 ?}{ is the fallback character that }{\f1\fs20 \\uc1}{ declares. Characters outside the BMP are split into a surrogate pair.}\par
+\pard\sa120 {\f1\fs20 HEADING_SIZES}{ (L219) gives heading font sizes in half-points (40 = 20 pt).}\par
+\pard\sa120 {\f1\fs20 to_rtf}{ (L222\u8211?L319):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Header}{ (L226\u8211?L229): the font table (f0 Arial, f1 Courier New) and the colour table (cf1 black, cf2 link blue, cf3 light grey for code shading, cf4 grey). Default text is 11 pt.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 runs(block)}{ (L231\u8211?L257) walks a block's fragments.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It strips the object-replacement character U+FFFC.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It treats a fragment as code if it is fixed-pitch or any of its font families contains "mono".}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It builds a group that opens with }{\f1\fs20 \\f1\\fs20}{, }{\f1\fs20 \\b}{, }{\f1\fs20 \\i}{ or }{\f1\fs20 \\ul}{ as needed.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Anchors become }{\f1\fs20 HYPERLINK}{ fields, with the link text shown underlined in cf2.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Main loop}{ (L259\u8211?L317) handles each kind of block:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Tables}{ (L264\u8211?L290): every block inside a table belongs to it. The first block encountered emits the whole table and the rest are skipped. A table is identified by }{\f1\fs20 firstPosition()}{. Columns share 9000 twips equally and every cell gets borders. Cell blocks are joined with }{\f1\fs20 \\line}{, and row 0 is bold.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Headings}{ (L295\u8211?L297): plain heading text, bold, at the size from }{\f1\fs20 HEADING_SIZES}{. }{\f1\fs20 \\keepn}{ keeps a heading with the following paragraph.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Lists}{ (L298\u8211?L307): a hanging indent based on }{\f1\fs20 indent()}{. The marker is }{\f1\fs20 n.}{ for decimal and alpha lists, }{\f1\fs20 \\bullet}{ otherwise.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Code blocks}{ (L308\u8211?L312): Qt marks fenced code with }{\f1\fs20 nonBreakableLines}{. Each line becomes a shaded }{\f1\fs20 \\cbpat3}{ paragraph at 9.5 pt. The per-run }{\f1\fs20 \\f1\\fs20}{ is stripped where it matches, so the block-level }{\f1\fs20 \\fs19}{ applies. A spacer paragraph follows the last line of the block.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Horizontal rules}{ (L313\u8211?L314): a paragraph with a bottom border.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Everything else}{ (L316): a normal paragraph.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The archive (L322\u8211?L391)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 archive_dir}{ (L323\u8211?L340) picks this application's folder under }{\f1\fs20 ARCHIVE_ROOT}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Each folder contains a }{\f1\fs20 .application}{ marker file holding the resolved project path.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It tries }{\f1\fs20 name}{, then }{\f1\fs20 name-2}{, }{\f1\fs20 name-3}{ and so on.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It returns the first folder whose marker names this project, or the first folder that doesn't exist yet. This lets two projects with the same folder name coexist.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _claim}{ (L343\u8211?L348) creates that folder and writes its marker.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 archive_path}{ (L351\u8211?L352) returns }{\f1\fs20 <archive>/<rel>.<fmt>}{, so the archive keeps the project's subfolder structure.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_archive}{ (L355\u8211?L373) handles one file.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It collects the file's saved records, leaving out project-level ones.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If there are none, it deletes the file's archive in every format.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise it claims the folder, writes the chosen format, and deletes the other formats so only one exists.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_all}{ (L376\u8211?L391) rebuilds the archive for every }{\f1\fs20 rel}{ that has records. It also writes }{\f1\fs20 _the-whole-application.<fmt>}{ by concatenating }{\f1\fs20 explanation_markdown}{ for each project-level record, and deletes copies of that overview in other formats or when no project records remain.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\sa120 {\b Bugs}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The heading shift also changes code inside fences (L76).}{ The regex }{\f1\fs20 (?m)^(#\{1,5\}) }{ doesn't know about fenced blocks. A Python or shell comment such as }{\f1\fs20 # load config}{, inside a code block in an explanation, becomes }{\f1\fs20 ### load config}{ in the export. It should skip lines between ``` fences, the way }{\f1\fs20 cc.link_lines}{ already does (}{\f1\fs20 ce_claude.py:479}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Leftover }{\f1\fs20 .tmp}{\b  files (L139\u8211?L153).}{ If any branch fails (the ODT }{\f1\fs20 raise}{ at L150, an encoding error, a Qt failure), }{\f1\fs20 <name>.tmp}{ is left behind. Wrap the write in }{\f1\fs20 try}{/}{\f1\fs20 except}{ and unlink }{\f1\fs20 tmp}{ on error.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _code_for}{\b  when no snapshot was stored (L48\u8211?L57).}{ It reads the file twice, and }{\f1\fs20 changed}{ compares the file with itself, so it is always }{\f1\fs20 False}{ unless the second read fails. It is only meaningful when }{\f1\fs20 rec["code"]}{ exists. Read once, and treat "no snapshot" as "unknown" rather than "unchanged".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b List markers (L304).}{ They ignore the list's start number (}{\f1\fs20 lst.format().start()}{), and alpha lists get digits instead of letters.}\par
+\pard\sa120 {\b Edge cases}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Stale archives in }{\f1\fs20 update_all}{\b  (L379\u8211?L380).}{ It only visits }{\f1\fs20 rel}{s that still have records. An archive for a file whose last record was deleted some other way stays on disk. Empty subfolders and the }{\f1\fs20 .application}{ marker are never cleaned up either (L362\u8211?L366).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unmarked folders (L336).}{ A folder that exists without a marker is skipped forever, for example one created by hand or left after }{\f1\fs20 _claim}{ failed halfway. The project then moves to }{\f1\fs20 name-2}{. There is also a small race between }{\f1\fs20 archive_dir}{ and }{\f1\fs20 _claim}{ if two processes run at once.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Headings lose links and code (L296\u8211?L297).}{ RTF headings use }{\f1\fs20 block.text()}{, so their links and inline code become plain text. U+FFFC is not stripped there, unlike in }{\f1\fs20 runs}{ (L238).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Field quoting (L252).}{ The raw string emits }{\f1\fs20 HYPERLINK \\"\u8230?\\"}{, with backslash-escaped quotes. RTF field instructions normally use plain }{\f1\fs20 "}{, and }{\f1\fs20 \\"}{ is not a defined control symbol, so some readers may drop it. Removing }{\f1\fs20 "}{ from the escaped URL also changes URLs that legitimately contain one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Bold code in code blocks (L309).}{ The }{\f1\fs20 \\f1\\fs20}{ strip only matches runs whose opener is exactly that. Bold or italic code inside a code block keeps }{\f1\fs20 \\fs20}{, so it is a little larger than its neighbours.}\par
+\pard\sa120 {\b Simplicity and cost}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Repeated JSON reads.}{ }{\f1\fs20 cc.saved_for_root}{ reads and parses every saved JSON file. }{\f1\fs20 update_all}{ calls it twice itself (L379, L381), and }{\f1\fs20 update_archive}{ calls it once per file, so it is O(files \u215? records). Load the records once and pass them down.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Repeated }{\f1\fs20 archive_dir}{\b  calls.}{ It is called again for every file and every format (L360, L382, L384 inside the loop), and each call re-reads markers. Compute it once per call.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unknown formats (L151).}{ An unknown }{\f1\fs20 fmt}{ silently produces RTF. An explicit }{\f1\fs20 elif fmt == "rtf"}{ plus a }{\f1\fs20 ValueError}{ would catch typos.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unused import.}{ }{\f1\fs20 json}{ (L21) is never used.}\par
+}

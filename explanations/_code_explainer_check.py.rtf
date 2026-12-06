@@ -1,0 +1,315 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 _code_explainer_check.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 _code_explainer_check.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 11:01.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:59 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 _code_explainer_check.py: Code Explainer's self-test}\par
+\pard\sb240\sa80\keepn{\b\fs24 What it does}\par
+\pard\sa120 {This is Code Explainer's }{\b self-test}{. You run it with }{\f1\fs20 code-explainer --check}{. It works through the program's features one at a time and prints }{\f1\fs20 ok}{ or }{\f1\fs20 FAIL}{ for each check. At the end it prints a total, such as }{\f1\fs20 57 passed, 0 failed}{.}\par
+\pard\sa120 {It runs offline. It doesn't use Docker, the real Claude, or a sign-in. To test the parts that would normally talk to Claude, it swaps in a small fake program that sends back a pre-written answer. It also does all its work in a temporary folder, so your real settings and saved explanations are never touched.}\par
+\pard\sa120 {The file is organised as one function per area of the program:}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Function}}\cell\pard\intbl{\b {\b What it tests}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 scanning}{ (L154)}}\cell\pard\intbl{{Finding code files and the functions and classes inside them}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 prompts}{ (L211)}}\cell\pard\intbl{{The text that gets sent to Claude}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 stream}{ (L238)}}\cell\pard\intbl{{Reading Claude's reply as it arrives}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 links}{ (L309)}}\cell\pard\intbl{{Turning "L12-L20" into clickable links}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 saved}{ (L317)}}\cell\pard\intbl{{Saving and reloading explanations}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 export_checks}{ (L358)}}\cell\pard\intbl{{Writing explanations out as RTF documents}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 heading_links}{ (L269)}}\cell\pard\intbl{{How headings look in the explanation pane}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 window}{ (L397)}}\cell\pard\intbl{{The whole window, driven like a user would drive it}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\sa120 {\f1\fs20 main}{ (L567) runs all of them in order.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Setup (L1-L29)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L1}{ }{\f1\fs20 #!/usr/bin/env python3}{ is a "shebang" line. On Linux it tells the system to run this file with Python 3.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L2-L7}{ The text in triple quotes is a }{\b docstring}{: a description of the file that Python stores but doesn't execute.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L9}{ }{\f1\fs20 from __future__ import annotations}{ changes how type hints are handled. It has no effect on what this script does.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L11-L17}{ }{\f1\fs20 import}{ loads standard-library modules:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 json}{ reads and writes JSON text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 os}{ gives access to environment variables and files.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 stat}{ provides file-permission constants.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 sys}{ lets the script control the interpreter.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 tempfile}{ makes temporary folders.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 time}{ gives the clock.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 Path}{ is a convenient object for file paths. }{\f1\fs20 TMP / "config"}{ joins path parts with }{\f1\fs20 /}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L19}{ }{\f1\fs20 tempfile.mkdtemp(...)}{ creates a new, empty folder with a unique name, something like }{\f1\fs20 /tmp/code-explainer-check-ab12cd}{. Everything the test writes goes in this folder.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L20-L22}{ }{\f1\fs20 os.environ}{ holds the }{\b environment variables}{: named settings a program inherits when it starts. Setting }{\f1\fs20 CODE_EXPLAINER_CONFIG}{ and }{\f1\fs20 CODE_EXPLAINER_DATA}{ here makes the app use the temporary folder. }{\f1\fs20 ce_claude}{ reads these when it is imported (}{\f1\fs20 ce_claude.py:41-42}{), which is why they must be set }{\b before}{ the imports on L26-L27.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L23}{ }{\f1\fs20 setdefault}{ sets a value only if it isn't already set. }{\f1\fs20 QT_QPA_PLATFORM=offscreen}{ tells the Qt GUI library to draw windows in memory without showing them on screen.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L24}{ }{\f1\fs20 sys.path}{ is the list of folders Python searches for modules. Putting this file's own folder first makes sure the app's modules are found.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L26-L27}{ These import the app's own modules. }{\f1\fs20 import ce_claude as cc}{ gives the module the short name }{\f1\fs20 cc}{. The }{\f1\fs20 # noqa: E402}{ comment tells style checkers that the late import is deliberate.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L29}{ }{\f1\fs20 passed = failed = 0}{ creates two counters and sets both to 0.}\par
+\pard\sb240\sa80\keepn{\b\fs24 check: the scoreboard (L32-L39)}\par
+\pard\sa120 {Every test calls }{\f1\fs20 check(name, ok, detail)}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If }{\f1\fs20 ok}{ is true, it adds 1 to }{\f1\fs20 passed}{ and prints }{\f1\fs20 ok   name}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Otherwise it adds 1 to }{\f1\fs20 failed}{ and prints }{\f1\fs20 FAIL name}{, followed by }{\f1\fs20 detail}{ if one was given. }{\f1\fs20 detail}{ is usually the actual value, so you can see what went wrong.}\par
+\pard\sa120 {\f1\fs20 global passed, failed}{ (L33) is needed because the function assigns to variables defined outside it. Without it, Python would treat }{\f1\fs20 passed}{ and }{\f1\fs20 failed}{ as new local variables.}\par
+\pard\sa120 {\f1\fs20 f"  ok   \{name\}"}{ is an }{\b f-string}{: Python replaces }{\f1\fs20 \{name\}}{ with the variable's value.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Sample code (L42-L147)}\par
+\pard\sa120 {\f1\fs20 SAMPLES}{ is a }{\b dictionary}{ (a }{\f1\fs20 \{key: value\}}{ lookup table). It maps a file path to that file's contents. The contents are written as triple-quoted strings so they can span many lines.}\par
+\pard\sa120 {The samples are small programs in Python, C++, Java, JavaScript, TypeScript, HTML and C. Each one includes something that could trip up the scanner, for example:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {a }{\f1\fs20 \}}{ inside a string (L75, L88)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {a regular expression containing braces (L104)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {a template literal containing }{\f1\fs20 \}}{ (L108)}\par
+\pard\sa120 {There are also three files that }{\b should be ignored}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {one inside }{\f1\fs20 node_modules}{ (L135)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {a minified }{\f1\fs20 .min.js}{ file (L136)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {a }{\f1\fs20 .txt}{ file, which isn't code (L137)}\par
+\pard\sa120 {\f1\fs20 write_samples}{ (L141-L147) writes each sample into the temporary folder. }{\f1\fs20 p.parent.mkdir(parents=True, exist_ok=True)}{ creates any missing folders and doesn't complain if they already exist. The function returns the }{\f1\fs20 app}{ folder, called }{\f1\fs20 root}{ from here on.}\par
+\pard\sa120 {\f1\fs20 flat}{ (L150-L151) is a }{\b list comprehension}{, a one-line way to build a list. It has two }{\f1\fs20 for}{ clauses, so it loops over every unit and then over everything inside that unit. }{\f1\fs20 u.walk()}{ comes from }{\f1\fs20 ce_scan.Unit}{ (}{\f1\fs20 ce_scan.py:78-81}{). It's a }{\b generator}{ (it uses }{\f1\fs20 yield}{) that hands back the unit and then all of its nested units. Each one is turned into a }{\b tuple}{ }{\f1\fs20 (kind, qualified name, first line, last line)}{, such as }{\f1\fs20 ("method", "Shape.area", 11, 12)}{. Tuples like these are easy to compare.}\par
+\pard\sb240\sa80\keepn{\b\fs24 scanning (L154-L208)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L156}{ }{\f1\fs20 ce_scan.scan_folder}{ walks the folder and returns two things: a list of }{\f1\fs20 (path, language)}{ pairs and a flag saying whether the list was cut short. }{\f1\fs20 files, cut = ...}{ unpacks the two into separate variables.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L158-L161}{ These checks confirm that exactly the 7 real code files were found and the ignored ones were skipped. Comparing }{\b sets}{ (}{\f1\fs20 \{...\}}{) means the order doesn't matter. }{\f1\fs20 any(...)}{ is true if at least one item matches.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L163-L164}{ }{\f1\fs20 units}{ is a small helper function defined }{\i inside}{ }{\f1\fs20 scanning}{. It reads a file, works out its language, and lists its units.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L165-L208}{ Each check tests whether an expected tuple is }{\f1\fs20 in}{ the list. For example, }{\f1\fs20 ("function", "top", 3, 7)}{ means the decorated Python function starts at line 3, where its }{\f1\fs20 @cache}{ decorator is, not at the }{\f1\fs20 def}{ on line 4.}\par
+\pard\sa120 {Some notable checks:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L170-L172}{ A Python file with a syntax error (}{\f1\fs20 def bad(:}{) should still list both functions. The scanner falls back to plain pattern matching when Python can't parse the file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L200}{ }{\f1\fs20 innermost_at(us, 8)}{ should find the }{\i smallest}{ unit that contains line 8, which is the }{\f1\fs20 area}{ method, not the class or namespace around it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L201-L208}{ Go, Rust, Kotlin and C# are tested with short inline strings. }{\f1\fs20 \\n}{ means a line break and }{\f1\fs20 \\t}{ a tab. L203 includes a Rust character literal }{\f1\fs20 '\{'}{, which must not be counted as an opening brace.}\par
+\pard\sb240\sa80\keepn{\b\fs24 prompts (L211-L235)}\par
+\pard\sa120 {These checks test }{\f1\fs20 cc.build_prompt}{, which builds the text sent to Claude.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L216}{ }{\f1\fs20 cc.Target(...)}{ describes }{\i what}{ is being explained (}{\f1\fs20 ce_claude.py:163}{). The }{\b scope}{ can be }{\f1\fs20 "project"}{, }{\f1\fs20 "file"}{, }{\f1\fs20 "unit"}{ (one function or class) or }{\f1\fs20 "lines"}{. The target also holds the file, language, text and line range.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L218-L221}{ For the function }{\f1\fs20 maxOf}{, the prompt must name it correctly, carry lines 14-19 with their real line numbers (}{\f1\fs20 14| template...}{), and not include line 13.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L222-L223}{ These check the explanation styles. }{\f1\fs20 cc.LEVELS}{ is a list of }{\f1\fs20 (key, name, instructions)}{ tuples (}{\f1\fs20 ce_claude.py:51-61}{). }{\f1\fs20 for _, n, _ in ...}{ unpacks each tuple and keeps only the middle part. }{\f1\fs20 _}{ is the usual name for a value you don't need.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L228-L230}{ }{\f1\fs20 "x = 1\\n" * (cc.INLINE_MAX_LINES + 5)}{ repeats a string to make a file longer than the limit, which is 1500 lines (}{\f1\fs20 ce_claude.py:80}{). For a file that long, the prompt must tell Claude to read the file itself rather than paste the code in.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L231-L233}{ A follow-up question must include both the question and the earlier answer.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L234-L235}{ }{\f1\fs20 prepare_request}{ must write }{\f1\fs20 prompt.md}{ and }{\f1\fs20 brief.md}{ into a request folder.}\par
+\pard\sb240\sa80\keepn{\b\fs24 stream (L238-L266)}\par
+\pard\sa120 {While Claude works, it sends back one JSON object per line. }{\f1\fs20 cc.StreamParser}{ (}{\f1\fs20 ce_claude.py:318}{) reads these lines and builds the text the pane shows.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L241-L251}{ This is a pretend sequence of events. Claude says "Let me look.", then reads a file (}{\f1\fs20 tool_use}{ with the name }{\f1\fs20 Read}{), then writes the real answer.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L252-L253}{ }{\f1\fs20 json.dumps(o)}{ turns each Python dictionary into a JSON string, which is fed in like a real line of output.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L254}{ The "Let me look." remark before the tool call must be dropped. The parser clears its text whenever a tool is used (}{\f1\fs20 ce_claude.py:365-367}{), so only the final answer remains.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L255}{ The list of files read must have the }{\f1\fs20 /workspace/}{ prefix removed, giving }{\f1\fs20 util/io.py}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L257}{ A line that isn't JSON must be quietly ignored.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L258-L260}{ A }{\f1\fs20 result}{ line ends the stream and records the cost.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L261-L266}{ Error results are checked too:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {"Not logged in" must be recognised as a sign-in problem by }{\f1\fs20 cc.needs_signin}{, which uses a regular expression (}{\f1\fs20 ce_claude.py:400}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 error_max_turns}{ must produce a message that mentions "turns".}\par
+\pard\sb240\sa80\keepn{\b\fs24 heading_links (L269-L306)}\par
+\pard\sa120 {This tests a workaround in }{\f1\fs20 ce_export.even_headings}{ (}{\f1\fs20 ce_export.py:168}{). Qt's Markdown reader has a quirk: in a heading such as }{\f1\fs20 ## Imports (L5-L9)}{, everything after a link or a piece of inline code comes out in small, non-bold body text. }{\f1\fs20 even_headings}{ makes the whole heading line bold and the same size.}\par
+\pard\sa120 {Unlike the other sections, this one doesn't print a section title, so its results appear under "Documents" in the output.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L270-L272}{ These imports are }{\i inside}{ the function, so the PyQt6 GUI library loads only when this test runs.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L273}{ }{\f1\fs20 QApplication.instance() or QApplication([])}{ reuses the existing Qt application object or creates one if none exists. A Qt program needs exactly one of these. }{\f1\fs20 or}{ returns the first value that is "truthy" (not empty or }{\f1\fs20 None}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L277-L282}{ A }{\f1\fs20 QTextDocument}{ is made of }{\b blocks}{ (paragraphs), and each block holds }{\b fragments}{ (runs of text that share the same formatting). The loop moves through the first block's fragments with an iterator. }{\f1\fs20 it += 1}{ advances it, and }{\f1\fs20 atEnd()}{ says when to stop. For each fragment it records the text, the font weight, the size adjustment, and whether it is a link (}{\f1\fs20 isAnchor}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L284-L285}{ Every fragment of the heading must have the same weight and size. The weight must be at least 600 (bold), the size adjustment must be 2 (the level-2 heading size: }{\f1\fs20 4 - level}{ at }{\f1\fs20 ce_export.py:183}{), and at least one fragment must be a link.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L286-L291}{ The body paragraph after the heading must stay non-bold.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L292-L305}{ This is a second scenario. A long explanation of 79 headings, each followed by text, is put into a pane that is already showing. The check counts paragraphs that contain text but were never laid out (}{\f1\fs20 lineCount() == 0}{). Such paragraphs would appear blank on screen. The fix for this is the }{\f1\fs20 markContentsDirty}{ call in }{\f1\fs20 ce_export.py:191}{. }{\f1\fs20 bool(...) and ... == 0}{ produces }{\f1\fs20 True}{ or }{\f1\fs20 False}{, and adding a }{\f1\fs20 bool}{ to a number counts it as 1 or 0.}\par
+\pard\sb240\sa80\keepn{\b\fs24 links (L309-L314)}\par
+\pard\sa120 {\f1\fs20 cc.link_lines}{ turns }{\f1\fs20 L12-L20}{ into the Markdown link }{\f1\fs20 [L12-L20](line:12-20)}{, which the app opens by jumping to those lines. The checks cover:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {single lines and ranges}\par
+\pard\li720\fi-360\sa40 \bullet\tab {ranges written with an en dash (\u8211?)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {three things that must }{\b not}{ become links: text inside }{\f1\fs20 `backticks`}{, text inside a fenced code block (}{\f1\fs20 ```}{), and words like }{\f1\fs20 HTML5}\par
+\pard\sb240\sa80\keepn{\b\fs24 saved (L317-L337)}\par
+\pard\sa120 {These checks cover how explanations are saved. They are stored as JSON files under the data folder (}{\f1\fs20 ce_claude.py:406-427}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L323}{ At the start, nothing is saved.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L324-L326}{ After }{\f1\fs20 save}{, }{\f1\fs20 load_saved}{ finds the explanation, and }{\f1\fs20 is_stale}{ is false. }{\f1\fs20 is_stale}{ compares a short fingerprint (a }{\b hash}{) of the code with the one stored at save time.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L327}{ Each style is saved separately, so a "beginner" explanation is still missing.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L328-L330}{ A follow-up question is added to the existing record. }{\f1\fs20 full_markdown}{ prints it under a }{\f1\fs20 ### Q:}{ heading.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L331-L332}{ Changing }{\f1\fs20 a + b}{ to }{\f1\fs20 a - b}{ changes the hash, so the saved explanation counts as stale.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L334}{ }{\f1\fs20 root.rglob("*")}{ lists every file under the app's folder. None of them may be a }{\f1\fs20 .json}{ file, which proves nothing was written into the user's project.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L335-L337}{ Saving a new explanation clears the old follow-ups.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The stand-in launcher (L340-L355)}\par
+\pard\sa120 {\f1\fs20 FAKE}{ is the source code of a tiny Python program, stored as a }{\b raw string}{ (}{\f1\fs20 r'''...'''}{) so backslashes are kept exactly as written. It pretends to be the real launcher, }{\f1\fs20 claude-code-explainer-docker}{. When it runs, it:}\par
+\pard\li720\fi-360\sa40 1.\tab {reads the prompt file named after }{\f1\fs20 --prompt-file}\par
+\pard\li720\fi-360\sa40 2.\tab {records the arguments it was given in a }{\f1\fs20 .args}{ file, so the test can check them later}\par
+\pard\li720\fi-360\sa40 3.\tab {prints JSON lines like Claude would, sending the answer one word at a time with short pauses so it actually arrives as a stream}\par
+\pard\sa120 {The answer depends on the prompt. A follow-up gets "It adds a and b\u8230?", and a first explanation gets "Adds a and b on L2-L3."}\par
+\pard\sb240\sa80\keepn{\b\fs24 export_checks (L358-L380)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L363-L366}{ A Markdown sample with headings, bold, code, accented and emoji characters, lists, a table and a link is converted to }{\b RTF}{ (a document format that word processors open).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L367-L373}{ The checks confirm the RTF output:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {starts with }{\f1\fs20 \{\\rtf1}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {has balanced braces}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {uses the right formatting codes}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {escapes non-ASCII characters, e.g. }{\f1\fs20 \u233?}{ becomes }{\f1\fs20 \\u233?}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {writes the emoji as two codes (a "surrogate pair"), the way RTF needs characters outside the basic range}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {contains only plain ASCII}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L374-L380}{ These test the archive folder name. If another application has a folder with the same name, it must get }{\f1\fs20 name-2}{. Each archive folder contains a }{\f1\fs20 .application}{ file recording which application owns it (}{\f1\fs20 ce_export.py:323-340}{).}\par
+\pard\sa120 {\f1\fs20 _balanced}{ (L383-L394) walks through the RTF text and counts }{\f1\fs20 \{}{ as +1 and }{\f1\fs20 \}}{ as -1. It skips any character that follows a backslash, because }{\f1\fs20 \\\{}{ is an escaped brace, not a real one. The braces are balanced if the count never drops below 0 and ends at exactly 0. }{\f1\fs20 \{"\{": 1, "\}": -1\}.get(s[i], 0)}{ looks the character up in a dictionary and uses 0 for any other character.}\par
+\pard\sb240\sa80\keepn{\b\fs24 window (L397-L564): the full app}\par
+\pard\sa120 {This is the biggest test. It opens the real main window and operates it from code.}\par
+\pard\sa120 {\b Setting up the fake environment (L400-L413)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L400}{ It deletes the explanations saved by the }{\f1\fs20 saved}{ section, so this test starts clean.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L403-L408}{ It writes }{\f1\fs20 FAKE}{ to a file with the real launcher's name. }{\f1\fs20 chmod(... | stat.S_IEXEC)}{ makes the file executable; }{\f1\fs20 |}{ combines permission flags. It then puts the file's folder at the front of }{\f1\fs20 PATH}{, so the app finds the fake launcher instead of the real one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L409-L413}{ It replaces values inside }{\f1\fs20 cc}{ to fool the app's readiness checks:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 SUPPORTED = True}{ says this platform is supported.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A fake credentials file has a sign-in that expires an hour from now. }{\f1\fs20 expiresAt}{ is in milliseconds, hence }{\f1\fs20 * 1000}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 images_built}{ becomes a }{\b lambda}{ (a small unnamed function) that always returns }{\f1\fs20 True}{, so the app believes the Docker image exists.}\par
+\pard\sa120 {Replacing parts of a module while the program runs like this is called }{\b monkeypatching}{.}\par
+\pard\sa120 {\b Opening and clicking (L414-L431)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The main window opens on }{\f1\fs20 root}{. The checks confirm that it starts at the entry point }{\f1\fs20 main.py}{, that the file list contains the files, and that opening }{\f1\fs20 web/app.js}{ in the tree shows its functions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 app.processEvents()}{ lets Qt handle pending work (drawing, signals) before the next check runs.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Clicking }{\f1\fs20 add}{ must highlight lines 1-4 and change the button's label to "Explain function add".}\par
+\pard\sa120 {\b Explaining (L432-L447)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 wait}{ (L434-L439) keeps processing events until a condition is true or 20 seconds pass. }{\f1\fs20 cond}{ is a function passed in, usually a }{\f1\fs20 lambda}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The checks confirm that the answer streamed in, that the fake launcher received the right arguments (read back from its }{\f1\fs20 .args}{ file), that the status line shows the model and cost, and that line references were turned into links.}\par
+\pard\sa120 {\b Line links, saved answers and follow-ups (L448-L462)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Clicking a }{\f1\fs20 line:2-3}{ link must highlight lines 2-3.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L451-L455}{ The test deletes }{\f1\fs20 .args}{ and asks again. The saved explanation must appear without the launcher running again, which is proven by }{\f1\fs20 .args}{ not coming back.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L456-L462}{ A follow-up question gets an answer that appears below the explanation and is saved.}\par
+\pard\sa120 {\b Styles (L463-L484)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Switching to Beginner must show an empty pane with "Not explained yet this way".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L470-L484}{ The test writes a saved record by hand in an old style (}{\f1\fs20 "overview"}{) that the app no longer offers. The pane must stay blank but point to that explanation. Opening the explanation from the saved list must label it "older style" without changing the chosen style.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 next(r for r in ... if ...)}{ returns the first matching item.}\par
+\pard\sa120 {\b Archive (L486-L493)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The file's RTF archive must exist.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It must contain the explanation, the follow-up and the code.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It must be outside the app's folder. }{\f1\fs20 root not in arc.parents}{ checks this.}\par
+\pard\sa120 {\b The pane follows the cursor (L495-L516)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The test moves the text cursor in the code view. }{\f1\fs20 findBlockByNumber(1)}{ is the second line, because block numbers start at 0.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving into }{\f1\fs20 add}{ shows its explanation.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving within }{\f1\fs20 add}{ keeps it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving into }{\f1\fs20 mul}{, which hasn't been explained, blanks the pane.}\par
+\pard\sa120 {\b Saving as a document (L518-L531)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 QFileDialog.getSaveFileName}{ would normally open a dialog asking where to save. It's replaced with a lambda that immediately returns a path. }{\f1\fs20 staticmethod}{ is needed because the function replaces a method on a class. }{\f1\fs20 *a, **k}{ accepts any arguments and ignores them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The checks confirm that saving writes RTF, and that saving as }{\f1\fs20 .odt}{ writes OpenDocument. An }{\f1\fs20 .odt}{ file is a zip archive containing }{\f1\fs20 content.xml}{, which }{\f1\fs20 zipfile}{ can list.}\par
+\pard\sa120 {\b Selection and whole application (L533-L550)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Selecting text from block 14 to block 16 (}{\f1\fs20 KeepAnchor}{ extends the selection) must give a "lines" target covering lines 15-16. The last line isn't counted because the selection ends at the very start of it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {"Explain the whole application" must finish. The Saved dialog must then list 2 items, and the whole-application explanation must be archived.}\par
+\pard\sa120 {\b Deleting (L551-L559)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 QMessageBox.question}{ is replaced so it always answers "Yes".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {All items are selected and deleted. Their archive documents must disappear.}\par
+\pard\sa120 {\b Not signed in (L561-L563)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The test deletes the fake credentials file. Asking for an explanation must then show "Sign in" instead of starting the launcher.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {One caveat: }{\f1\fs20 ce_claude.signin_state}{ treats an }{\f1\fs20 ANTHROPIC_API_KEY}{ environment variable as signed in (}{\f1\fs20 ce_claude.py:135}{). If that variable is set where the check runs, this last check would probably fail.}\par
+\pard\sb240\sa80\keepn{\b\fs24 main and the entry point (L567-L584)}\par
+\pard\sa120 {\f1\fs20 main}{ creates the sample files, runs every section, and prints the totals. }{\f1\fs20 shutil.rmtree}{ then deletes the whole temporary folder. The function returns 1 if anything failed and 0 otherwise.}\par
+\pard\sa120 {\f1\fs20 if __name__ == "__main__":}{ (L583) is the standard Python way to say "run this only when the file is started directly, not when another file imports it". }{\f1\fs20 sys.exit(main())}{ passes }{\f1\fs20 main}{'s result back to the system as the }{\b exit code}{. 0 means success, so scripts and build tools can tell whether the checks passed.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 11:01 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 _code_explainer_check.py: Code Explainer's offline self-test}\par
+\pard\sa120 {This is a self-contained test script, run as }{\f1\fs20 code-explainer --check}{. It does not use pytest. It writes sample source files into a temporary folder and tests each layer of the app in turn: the scanner, prompt building, stream-json parsing, line links, saved explanations, RTF export, heading formatting in Qt, and finally the real }{\f1\fs20 MainWindow}{. The window test uses a fake launcher script in place of the Docker/Claude one. Each check prints }{\f1\fs20 ok}{ or }{\f1\fs20 FAIL}{, and the exit code is non-zero if anything failed.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Setup (L1\u8211?L29)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L19\u8211?L22}{: A unique temporary folder is created when the module loads. The config, data and archive locations are pointed into it through }{\f1\fs20 CODE_EXPLAINER_CONFIG}{, }{\f1\fs20 CODE_EXPLAINER_DATA}{ and }{\f1\fs20 CODE_EXPLAINER_ARCHIVE}{. This must happen before }{\f1\fs20 ce_claude}{ is imported (L26), because that module reads these variables into module-level constants (}{\f1\fs20 CONFIG_DIR}{, }{\f1\fs20 DATA_DIR}{, }{\f1\fs20 SAVED}{, at }{\f1\fs20 ce_claude.py:41-44}{). }{\f1\fs20 ce_export.ARCHIVE_ROOT}{ (}{\f1\fs20 ce_export.py:33}{) works the same way. The }{\f1\fs20 # noqa: E402}{ comments are there because these imports come after code on purpose.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L23}{: }{\f1\fs20 QT_QPA_PLATFORM=offscreen}{ lets the Qt parts run without a display. It uses }{\f1\fs20 setdefault}{, so a value already set in the environment wins.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L24}{: Puts the script's own folder on }{\f1\fs20 sys.path}{ so the }{\f1\fs20 ce_*}{ modules can be imported.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L29\u8211?L39}{: Two global counters and }{\f1\fs20 check(name, ok, detail)}{, which prints a result line and shows }{\f1\fs20 detail}{ only when the check fails.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Sample sources (L42\u8211?L147)}\par
+\pard\sa120 {\f1\fs20 SAMPLES}{ maps relative paths to small source files. Each file is written to include the cases a brace- or indent-based scanner tends to get wrong:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Python}{ (L43): a decorated function, a nested function, a class, an }{\f1\fs20 async}{ method.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b C++}{ (L59): a namespace, a constructor with an initialiser list, a }{\f1\fs20 const override}{ method, a template function containing }{\f1\fs20 "\}\{"}{ in a string, and an out-of-class }{\f1\fs20 geo::helper}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Java}{ (L81): a doc comment, an annotation, a lambda with }{\f1\fs20 "\}"}{ in a string, a generic method with }{\f1\fs20 throws}{, an enum.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JavaScript}{ (L99): }{\f1\fs20 // \}}{ in a comment, a regex }{\f1\fs20 /[\{\}]/}{, a template literal containing }{\f1\fs20 \}}{, class methods, object-literal methods.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b TypeScript, HTML and C}{ (L116, L121, L130): an interface, an inline }{\f1\fs20 <script>}{ block next to a }{\f1\fs20 src=}{ script, and a }{\f1\fs20 static}{ function after }{\f1\fs20 #include}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Files that should be skipped}{ (L135\u8211?L137): a file under }{\f1\fs20 node_modules}{, a }{\f1\fs20 .min.js}{ file, and a }{\f1\fs20 .txt}{ file.}\par
+\pard\sa120 {\f1\fs20 write_samples}{ (L141\u8211?L147) writes them all under }{\f1\fs20 TMP/app}{ and returns that folder as the application root. }{\f1\fs20 flat}{ (L150\u8211?L151) turns the scanner's unit tree (}{\f1\fs20 u.walk()}{) into }{\f1\fs20 (kind, qualified name, start, end)}{ tuples, which makes the membership checks easy to write.}\par
+\pard\sb240\sa80\keepn{\b\fs24 scanning (L154\u8211?L208)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L156\u8211?L161}{: }{\f1\fs20 ce_scan.scan_folder}{ must return exactly the seven code files, skip vendored and minified files, and not report that it stopped early.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L163\u8211?L198}{: For each sample, the exact tuples the scanner should produce. The line ranges show the intended rules:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A decorated function starts at its decorator (}{\f1\fs20 top}{, 3\u8211?7).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A Java class starts at its doc comment (3\u8211?17).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A JS function starts at the comment above it (}{\f1\fs20 add}{, 1\u8211?4).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Braces inside strings, regexes, template literals and char literals don't count.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The Java lambda inside }{\f1\fs20 forEach}{ must not become a unit.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L170\u8211?L172}{: A Python file with a syntax error must still list }{\f1\fs20 ok}{ and }{\f1\fs20 bad}{. So the scanner needs a fallback for when }{\f1\fs20 ast}{ fails.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L199\u8211?L200}{: }{\f1\fs20 innermost_at}{ at line 8 of the C++ sample returns the method }{\f1\fs20 geo.Circle.area}{, not the class or namespace that contain it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L201\u8211?L208}{: Inline one-off samples for Go (struct and receiver method), Rust (an }{\f1\fs20 impl}{ with lifetimes and a }{\f1\fs20 '\{'}{ char literal), Kotlin and C#.}\par
+\pard\sb240\sa80\keepn{\b\fs24 prompts (L211\u8211?L235)}\par
+\pard\sa120 {These checks build }{\f1\fs20 cc.Target}{ objects and inspect the text that }{\f1\fs20 cc.build_prompt}{ produces.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L216\u8211?L221}{: A unit prompt names the unit, file, language and line range. The pasted code carries its real line numbers (14\u8211?19), and line 13 is not included.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L222\u8211?L223}{: The Advanced style asks for a section-by-section walk-through ending in "Review". }{\f1\fs20 cc.LEVELS}{ must hold only Beginner and Advanced (}{\f1\fs20 ce_claude.py:51-61}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L224\u8211?L227}{: A file prompt numbers lines from 1. A project prompt lists the files and mentions }{\f1\fs20 Glob}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L228\u8211?L230}{: A file longer than }{\f1\fs20 INLINE_MAX_LINES}{ (1500, }{\f1\fs20 ce_claude.py:80}{) is not pasted into the prompt; Claude is told to read it from the folder instead.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L231\u8211?L233}{: A follow-up prompt includes the question and the earlier answer inside }{\f1\fs20 <previous>}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L234\u8211?L235}{: }{\f1\fs20 prepare_request}{ writes }{\f1\fs20 prompt.md}{ and }{\f1\fs20 brief.md}{ into a request folder.}\par
+\pard\sb240\sa80\keepn{\b\fs24 stream (L238\u8211?L266)}\par
+\pard\sa120 {This feeds a hand-written stream-json transcript into }{\f1\fs20 cc.StreamParser}{ (}{\f1\fs20 ce_claude.py:318}{):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {"Let me look." first arrives as a text delta and then as an }{\f1\fs20 assistant}{ message that also contains a }{\f1\fs20 Read}{ tool call. The parser clears text that comes before a tool call (}{\f1\fs20 ce_claude.py:365-367}{), so only the text after the second }{\f1\fs20 message_start}{ survives (L254).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 files_read}{ drops the }{\f1\fs20 /workspace/}{ prefix (L255). The model name comes from the }{\f1\fs20 init}{ event (L256).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A non-JSON line is ignored (L257). A }{\f1\fs20 result}{ event marks the stream done and records the cost (L260).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L261\u8211?L266}{: An }{\f1\fs20 is_error}{ result saying "Not logged in" must match }{\f1\fs20 needs_signin}{ (}{\f1\fs20 ce_claude.py:400}{). }{\f1\fs20 error_max_turns}{ must be replaced by the friendlier message about running out of turns.}\par
+\pard\sb240\sa80\keepn{\b\fs24 heading_links (L269\u8211?L306)}\par
+\pard\sa120 {This is a regression test for }{\f1\fs20 ce_export.even_headings}{ (}{\f1\fs20 ce_export.py:168}{). Qt's Markdown reader drops a heading's size and boldness after any link or inline code in it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L274\u8211?L285}{: }{\f1\fs20 ## \\}{name` and (L5-L9) after}{\f1\fs20 is rendered through}{link_lines}{\f1\fs20 . Every fragment of the heading must then have the same weight (bold, \u8805? 600) and }{FontSizeAdjustment == 2}{\f1\fs20 , which is }{4 - level` for h2. At least one fragment must still be an anchor.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L286\u8211?L291}{: The paragraph after the heading must not have been made bold.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L292\u8211?L306}{: A second regression test. A }{\f1\fs20 QTextBrowser}{ that is already on screen gets a long document (79 sections), and the headings are then fixed. Any non-empty block with zero laid-out lines would show up as blank space. }{\f1\fs20 even_headings}{ prevents this by calling }{\f1\fs20 doc.markContentsDirty(...)}{ at the end (}{\f1\fs20 ce_export.py:191}{).}\par
+\pard\sa120 {This function prints no section heading of its own, so its checks appear under "Documents".}\par
+\pard\sb240\sa80\keepn{\b\fs24 links (L309\u8211?L314)}\par
+\pard\sa120 {Checks }{\f1\fs20 cc.link_lines}{ (}{\f1\fs20 ce_claude.py:476}{):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 L12-L20}{ becomes }{\f1\fs20 line:12-20}{ and }{\f1\fs20 L5}{ becomes }{\f1\fs20 line:5-5}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {En-dash ranges also work.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Nothing changes inside backtick spans or fenced code, nor in }{\f1\fs20 io.py:40}{ or }{\f1\fs20 HTML5}{. The regex's lookbehind and lookahead (}{\f1\fs20 ce_claude.py:473}{) handle the last two.}\par
+\pard\sb240\sa80\keepn{\b\fs24 saved (L317\u8211?L337)}\par
+\pard\sa120 {The save/load cycle in }{\f1\fs20 ce_claude.py:406-455}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Saved explanations are keyed by root, target and level. Another level is stored separately (L327).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A follow-up is appended to }{\f1\fs20 followups}{ and rendered as }{\f1\fs20 ### Q:}{ by }{\f1\fs20 full_markdown}{ (L330).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {When the code changes, the code hash no longer matches, so }{\f1\fs20 is_stale}{ is true (L331\u8211?L332).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Records live in }{\f1\fs20 SAVED}{ (under the temporary data folder), not in the application's folder (L334).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A new explanation with no question resets }{\f1\fs20 followups}{ (L335\u8211?L337; see }{\f1\fs20 ce_claude.py:419-420}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 FAKE launcher (L340\u8211?L355)}\par
+\pard\sa120 {A Python script that }{\f1\fs20 window()}{ installs under the launcher's name. It:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {reads }{\f1\fs20 --prompt-file}{;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {writes its argv to }{\f1\fs20 <itself>.args}{, so a test can check how it was called and whether it was called at all;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {prints a model line on stderr;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {streams an answer word by word, 50 ms apart, then sends a }{\f1\fs20 result}{.}\par
+\pard\sa120 {It answers differently when the prompt contains "Now answer this question", so follow-up questions can be told apart from first explanations.}\par
+\pard\sb240\sa80\keepn{\b\fs24 export_checks and _balanced (L358\u8211?L394)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L363\u8211?L373}{: A Markdown sample containing everything the exporter must handle goes through }{\f1\fs20 ce_export.to_rtf}{. The checks cover:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {a valid header and balanced braces;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {the h1 size (}{\f1\fs20 \\fs40}{), bold and italic;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Courier for code, with escaped braces;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 \\uN?}{ escapes for non-ASCII, including the surrogate pair for \u-10179?\u-8704? (}{\f1\fs20 \\u-10179?\\u-8704?}{);}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {bullets, numbered lists, table cells and }{\f1\fs20 HYPERLINK}{;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {output that is pure ASCII.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L374\u8211?L380}{: Archive folder name collisions. The root's archive folder is created and marked with an }{\f1\fs20 .application}{ file. A different application whose folder has the same name must get }{\f1\fs20 <name>-2}{, and the original root must still resolve to its own folder (}{\f1\fs20 ce_export.py:323-340}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _balanced}{ (L383\u8211?L394): Counts braces and skips the character after each backslash, so escaped }{\f1\fs20 \\\{}{ and }{\f1\fs20 \\\}}{ are not counted.}\par
+\pard\sb240\sa80\keepn{\b\fs24 window (L397\u8211?L564)}\par
+\pard\sa120 {The end-to-end test, using the real }{\f1\fs20 code_explainer.MainWindow}{.}\par
+\pard\sa120 {\b Setup (L400\u8211?L418)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Clears the saved explanations left by }{\f1\fs20 saved()}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Installs }{\f1\fs20 FAKE}{ as }{\f1\fs20 cc.LAUNCHER}{ in a }{\f1\fs20 bin}{ folder at the front of }{\f1\fs20 PATH}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Sets }{\f1\fs20 cc.SUPPORTED = True}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Writes fake credentials that expire in an hour and points }{\f1\fs20 cc.CREDS}{ at them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Replaces }{\f1\fs20 images_built}{ so it skips the }{\f1\fs20 docker image inspect}{ call.}\par
+\pard\sa120 {The window is imported only after all this (L414).}\par
+\pard\sa120 {\b Navigation (L419\u8211?L431)}{: The window opens on }{\f1\fs20 main.py}{. The file tree lists }{\f1\fs20 web/app.js}{ with its units as children. Clicking }{\f1\fs20 add}{ marks lines 1\u8211?4 and renames the Explain button.}\par
+\pard\sa120 {\b First explanation (L432\u8211?L450)}{: }{\f1\fs20 wait()}{ (L434\u8211?L439) pumps the event loop until a condition holds or 20 s pass. The checks cover:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {the explanation streams in and finishes;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {the fake launcher was called with }{\f1\fs20 --explain <root> \u8230? --prompt-file \u8230? --brief-file}{;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {the status shows the model and the cost;}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 L2-L3}{ became a link, and following that link marks lines 2\u8211?3.}\par
+\pard\sa120 {\b Saved explanations, follow-ups and levels (L451\u8211?L467)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The }{\f1\fs20 .args}{ file is deleted and Explain is pressed again. The file must not reappear, which proves the saved explanation was shown without calling the launcher.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A follow-up question is answered under the explanation and saved.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Switching to Beginner shows a blank pane with a "Not explained yet" note.}\par
+\pard\sa120 {\b Older styles (L469\u8211?L484)}{: The test writes a saved record by hand with the retired level }{\f1\fs20 overview}{ (see }{\f1\fs20 OLD_LEVELS}{, }{\f1\fs20 ce_claude.py:64}{). Opening the file shows a pointer to that older explanation. }{\f1\fs20 show_saved_record}{ displays it labelled as an older style and keeps the chosen level at }{\f1\fs20 advanced}{.}\par
+\pard\sa120 {\b Archive (L486\u8211?L493)}{: An RTF archive for }{\f1\fs20 web/app.js}{ exists outside the application's folder. It holds the explanation, the follow-up and the code.}\par
+\pard\sa120 {\b Pane follows the cursor (L495\u8211?L516)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Files with nothing explained show a blank pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving the cursor into }{\f1\fs20 add}{ shows its explanation.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving within }{\f1\fs20 add}{ keeps it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Moving into }{\f1\fs20 mul}{ blanks the pane and retargets to }{\f1\fs20 mul}{.}\par
+\pard\sa120 {\b Save as a document (L518\u8211?L531)}{: }{\f1\fs20 QFileDialog.getSaveFileName}{ is replaced so it returns a fixed path. The checks cover RTF output, and ODT output as a zip that contains }{\f1\fs20 content.xml}{.}\par
+\pard\sa120 {\b Selection (L533\u8211?L541)}{: The selection runs from the start of block 14 to the start of block 16. The selected lines must be 15\u8211?16. A selection ending at column 0 must not include that line.}\par
+\pard\sa120 {\b Whole application, Saved dialog and deletion (L542\u8211?L559)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A whole-project explanation is run, and the Saved dialog lists two entries.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The project explanation is archived as }{\f1\fs20 _the-whole-application.rtf}{, and the archive folder is still marked as this application's.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 QMessageBox.question}{ is replaced so it always answers Yes. Deleting both entries must remove their archive files.}\par
+\pard\sa120 {\b Not signed in (L561\u8211?L563)}{: The credentials file is deleted. Explaining must then show "Sign in" instead of starting the launcher. This works because }{\f1\fs20 signin_state}{ returns }{\f1\fs20 "none"}{ when it can't read the file (}{\f1\fs20 ce_claude.py:137-140}{), and }{\f1\fs20 explain}{ checks for that (}{\f1\fs20 code_explainer.py:967-974}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 main (L567\u8211?L584)}\par
+\pard\sa120 {Runs the sections in order, prints the totals, deletes }{\f1\fs20 TMP}{ and returns 1 if any check failed.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Exceptions stop the whole run.}{ If a lookup returns }{\f1\fs20 None}{, e.g. }{\f1\fs20 innermost_at(...).qual}{ (L200), }{\f1\fs20 find_unit(...)}{ followed by }{\f1\fs20 u.start}{ (L215, L321), or }{\f1\fs20 w.target.unit.name}{ (L515), the script raises an exception. Nothing catches it, so the summary is never printed and }{\f1\fs20 TMP}{ is never deleted. Two fixes would help:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Run each section inside }{\f1\fs20 try/except}{ and count an exception as a failure.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Put the }{\f1\fs20 rmtree}{ in L578\u8211?L579 in a }{\f1\fs20 finally}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ANTHROPIC_API_KEY}{\b  breaks the last check.}{ }{\f1\fs20 signin_state}{ reports "ok" whenever that variable is set (}{\f1\fs20 ce_claude.py:135-136}{). On such a machine the sign-in check (L563) fails, and the launcher may run. The script should remove the variable from }{\f1\fs20 os.environ}{ at startup.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Timing-dependent checks.}{ The fixed }{\f1\fs20 sleep}{ loops (L509\u8211?L510) and the 3-second waits (L505, L514) depend on the cursor-follow timer's delay. They could be flaky on a slow CI machine. The fake launcher's 50 ms per word (L348) also adds to the 20-second waits. Shorter delays, or a parameter for the timer, would make this more robust.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Patches are never undone.}{ These are all replaced for the rest of the process and never restored:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cc.SUPPORTED}{, }{\f1\fs20 cc.CREDS}{ and }{\f1\fs20 cc.images_built}{ (L409\u8211?L413);}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 os.environ["PATH"]}{ (L408);}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QFileDialog.getSaveFileName}{ (L522, L528);}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QMessageBox.question}{ (L552).}\par
+\pard\sa120 {That is fine for a one-shot script, but }{\f1\fs20 window()}{ must run last and only once. A comment saying so would help.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The }{\f1\fs20 .args}{\b  check depends on }{\f1\fs20 explain_auto}{\b  not starting the launcher.}{ L455 is only meaningful because }{\f1\fs20 explain_auto}{ returns synchronously when a saved explanation exists. The }{\f1\fs20 w.proc is None}{ part of the check covers this, but it is not obvious from reading the test.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 heading_links}{\b  prints no heading.}{ Its checks appear under "Documents" (L359). Adding a }{\f1\fs20 print("Headings")}{ would keep the output clear.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Small tidy-ups:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 import json as _json}{ (L470) is redundant, since }{\f1\fs20 json}{ is already imported.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ce_export}{ is imported three times inside }{\f1\fs20 window}{ (L486, L546), plus once in each of the earlier sections.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The return value of }{\f1\fs20 wait}{ at L505 is ignored, and the next line checks the same condition again. Passing }{\f1\fs20 wait(...)}{ straight into }{\f1\fs20 check}{ would remove the repetition.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Side effects on import.}{ }{\f1\fs20 mkdtemp}{ and the environment changes happen when the module is imported (L19\u8211?L23). Importing this file from anywhere else creates a temporary folder and changes the environment for that process. That is acceptable for a script, but it is worth knowing.}\par
+}

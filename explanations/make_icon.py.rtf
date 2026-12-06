@@ -1,0 +1,106 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 make_icon.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 make_icon.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:30 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs24 What this script does}\par
+\pard\sa120 {This script draws the app's icon. It creates a small picture of the Code Explainer window: a dark panel of "code" on the left and a light panel of "explanation" on the right, with a yellow arrow pointing from one to the other. It draws the picture at eight sizes, from 16\u215?16 to 512\u215?512 pixels, and saves each one as a PNG file in an }{\f1\fs20 icons/}{ folder next to the script.}\par
+\pard\sa120 {It doesn't use any text or image files. Every shape is drawn from code using }{\b PyQt6}{, the Python version of the Qt graphics and GUI library.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Setup (L1\u8211?L13)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L1}{ }{\f1\fs20 #!/usr/bin/env python3}{ is a "shebang" line. On Linux and macOS it lets you run the file directly (}{\f1\fs20 ./make_icon.py}{), and it tells the system to use Python 3.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L2\u8211?L3}{ is a }{\i docstring}{, a string at the top of the file that describes it. Python stores it but doesn't act on it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L4\u8211?L6}{ import standard modules: }{\f1\fs20 os}{ (operating system access), }{\f1\fs20 sys}{ (information about the running program) and }{\f1\fs20 Path}{ from }{\f1\fs20 pathlib}{ (an easy way to work with file paths).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L8}{ }{\f1\fs20 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")}{ sets an environment variable, but only if it isn't set already. It tells Qt not to open any window or connect to a screen. That way the script can run on a server with no display. It has to happen }{\b before}{ the PyQt6 imports on L9\u8211?L11, because Qt reads the setting when it starts up.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L9\u8211?L11}{ import the Qt classes the script needs:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QImage}{: an image held in memory that you can draw on}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QPainter}{: the object that does the drawing}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QPainterPath}{: a custom shape built up point by point}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QPen}{: the style used for outlines}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QColor}{: a colour}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QRectF}{: a rectangle given as x, y, width, height (the }{\f1\fs20 F}{ means it accepts decimal numbers)}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 Qt}{: a collection of named constants}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 QApplication}{: the Qt application object}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L13}{ }{\f1\fs20 HERE = Path(__file__).resolve().parent}{ gives the folder that contains this script. }{\f1\fs20 __file__}{ is the script's own path, }{\f1\fs20 .resolve()}{ turns it into a full absolute path, and }{\f1\fs20 .parent}{ removes the file name. Because of this, the icons are saved next to the script no matter which folder you run it from.}\par
+\pard\sb240\sa80\keepn{\b\fs24 draw(size): drawing one icon (L16\u8211?L61)}\par
+\pard\sb240\sa80\keepn{\b\fs22 Preparing the canvas (L17\u8211?L22)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L17}{ creates a blank }{\f1\fs20 size \u215? size}{ image. }{\f1\fs20 Format_ARGB32}{ means each pixel stores Alpha (transparency), Red, Green and Blue.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L18}{ fills the whole image with transparent pixels, so the corners outside the rounded shape will be see-through.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L19}{ creates a }{\f1\fs20 QPainter}{ that draws onto }{\f1\fs20 img}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L20}{ turns on }{\i antialiasing}{, which softens the edges of curves and slanted lines so they don't look jagged.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L21\u8211?L22}{ let the rest of the function pretend the canvas is always 256\u215?256. }{\f1\fs20 s = size / 256.0}{ is the scale factor; for example, it is 0.125 when }{\f1\fs20 size}{ is 32. After }{\f1\fs20 p.scale(s, s)}{, every coordinate is multiplied by }{\f1\fs20 s}{ automatically. That is why all the numbers below, like }{\f1\fs20 QRectF(12, 20, 232, 216)}{, are written for a 256-pixel canvas and still work at every size.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The two panes and the frame (L23\u8211?L31)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L23\u8211?L24}{ build a rounded rectangle path: it starts at x=12, y=20, is 232 wide and 216 tall, and has corners rounded with a radius of 30.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L25}{ }{\f1\fs20 setClipPath(outer)}{ limits drawing to the inside of that shape, so anything outside it is cut off.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L26\u8211?L27}{ fill two plain rectangles: a dark blue-grey one on the left (the code pane) and a cream one on the right (the explanation pane). The rectangles have square corners, but the clip from L25 rounds off their outer corners. Colours such as }{\f1\fs20 "#1f2a3a"}{ are hex codes: two hex digits each for red, green and blue.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L28}{ turns clipping off again.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L29\u8211?L31}{ draw a dark outline around the rounded rectangle. }{\f1\fs20 QPen(colour, 4)}{ sets a 4-unit-wide line. }{\f1\fs20 NoBrush}{ means "don't fill the inside", so only the border is drawn.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L32}{ }{\f1\fs20 NoPen}{ turns outlines off. From here on, shapes are filled with no border.}\par
+\pard\sa120 {In Qt, the }{\b pen}{ controls a shape's outline and the }{\b brush}{ controls how its inside is filled.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The fake code lines (L33\u8211?L40)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L34\u8211?L35}{ define a }{\i list of tuples}{. Each tuple }{\f1\fs20 (indent, width, colour)}{ describes one coloured bar that stands in for a line of code. The different indents look like nested code blocks.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L36\u8211?L40}{ loop over the list. }{\f1\fs20 for ind, w, col in code:}{ }{\i unpacks}{ each tuple into three variables. For each bar, the loop sets the fill colour and draws a rounded bar 14 units tall, starting at x = 30 plus the indent. Then it moves }{\f1\fs20 y}{ down by 28 for the next line.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The highlight (L41\u8211?L43)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L42}{ }{\f1\fs20 QColor(255, 230, 120, 70)}{ is a pale yellow given as red, green, blue values. The fourth number is alpha (transparency) on a scale from 0 to 255, so 70 makes it mostly see-through.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L43}{ draws this see-through rectangle over the 2nd\u8211?3rd code bars. It looks like a block of code that has been selected for explaining.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The explanation text (L44\u8211?L51)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L45\u8211?L46}{ draw one thicker dark-blue bar, which stands for a heading.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L47\u8211?L51}{ loop over a }{\i tuple}{ of widths and draw six thin grey bars, 22 units apart. These stand for lines of text. Their different lengths make them look like real sentences.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The arrow (L52\u8211?L59)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L54\u8211?L58}{ build a triangle with }{\f1\fs20 QPainterPath}{. }{\f1\fs20 moveTo}{ places the starting point, each }{\f1\fs20 lineTo}{ adds a corner, and }{\f1\fs20 closeSubpath}{ joins the last point back to the first.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L59}{ fills the triangle in amber (}{\f1\fs20 #f0b400}{). Its point is at x=146, just across the border between the panes (x=132), so it points from the highlighted code to the explanation.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Finishing (L60\u8211?L61)}\par
+\pard\sa120 {\f1\fs20 p.end()}{ tells the painter that drawing is finished. Qt requires this before the image is used. The function then returns the image.}\par
+\pard\sb240\sa80\keepn{\b\fs24 main(): making every size (L64\u8211?L70)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L65}{ gets the existing Qt application if there is one; otherwise it creates one. }{\f1\fs20 a or b}{ returns }{\f1\fs20 a}{ if it is truthy and }{\f1\fs20 b}{ otherwise. Qt needs a }{\f1\fs20 QApplication}{ (or a lighter "GUI application") to exist before it can render, even when nothing is shown on screen.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L66}{ }{\f1\fs20 HERE / "icons"}{: }{\f1\fs20 Path}{ objects use }{\f1\fs20 /}{ to join path parts.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L67}{ creates the folder. }{\f1\fs20 exist_ok=True}{ means "no error if it already exists".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L68\u8211?L69}{ loop over the sizes. For each one, they draw the icon and save it. }{\f1\fs20 f"code-explainer-\{n\}.png"}{ is an }{\i f-string}{: Python replaces }{\f1\fs20 \{n\}}{ with the value of }{\f1\fs20 n}{, which gives names like }{\f1\fs20 code-explainer-48.png}{. The }{\f1\fs20 .png}{ ending tells }{\f1\fs20 save}{ which format to write.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L70}{ prints the output folder so you know where the files went.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Running only as a script (L73\u8211?L74)}\par
+\pard\sa120 {\f1\fs20 if __name__ == "__main__":}{ is a common Python idiom. When you run the file directly, Python sets }{\f1\fs20 __name__}{ to }{\f1\fs20 "__main__"}{, so }{\f1\fs20 main()}{ runs. When another file imports this module (for example, to reuse }{\f1\fs20 draw}{), }{\f1\fs20 __name__}{ is the module's name instead, and no files are written.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 10:31 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 make_icon.py: draws the Code Explainer app icon}\par
+\pard\sa120 {The script uses Qt's 2D painter to draw one 256\u215?256 design. It then saves that design as PNG files at eight sizes, from 16 px to 512 px. The picture copies the app's window: code on a dark pane on the left and explanation lines on a light pane on the right, with an arrow between them.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Setup (L1\u8211?L13)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L8}{ sets }{\f1\fs20 QT_QPA_PLATFORM=offscreen}{ before Qt starts, so the script runs without a display (in CI or over SSH, for example). }{\f1\fs20 setdefault}{ keeps any value the caller already set.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L9\u8211?L11}{ import the PyQt6 classes it needs. Only }{\f1\fs20 QApplication}{ comes from QtWidgets; everything else is QtCore or QtGui.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L13}{ }{\f1\fs20 HERE}{ is the script's own folder, so output goes next to the script no matter which directory it is run from.}\par
+\pard\sb240\sa80\keepn{\b\fs24 draw(size) (L16\u8211?L61)}\par
+\pard\sb240\sa80\keepn{\b\fs22 Canvas and coordinate system (L17\u8211?L22)}\par
+\pard\sa120 {L17\u8211?L18 create a transparent ARGB image. L20 turns on antialiasing. L21\u8211?L22 scale the painter by }{\f1\fs20 size/256}{, so every coordinate after this is written for a 256\u215?256 canvas and Qt scales it to the real size. This one change is what lets a single design produce every icon size.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Background panes (L23\u8211?L32)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L23\u8211?L25}{ build a rounded rectangle (x 12\u8211?244, y 20\u8211?236, corner radius 30) and set it as the clip region.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L26\u8211?L27}{ fill two plain rectangles inside that clip: dark navy for the code pane (x 12\u8211?132) and cream for the explanation pane (x 132\u8211?244). The clip gives both panes their rounded outer corners, so they don't need their own rounded shapes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L28\u8211?L31}{ turn clipping off and stroke a 4-unit dark border around the same rounded rectangle. With clipping off, the outer half of the stroke is not cut away.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L32}{ switches off the pen, so every shape after this is filled with no outline.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Code lines (L33\u8211?L40)}\par
+\pard\sa120 {Each entry in }{\f1\fs20 code}{ (L34\u8211?L35) is }{\f1\fs20 (indent, width, colour)}{. L37\u8211?L40 draw each entry as a pill shape: 14 units tall, starting at x = }{\f1\fs20 30 + indent}{, with rows 28 units apart starting at y 48. The varying indents (0/14/28) look like nested code blocks, and the colours mimic syntax highlighting.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Selection highlight (L41\u8211?L43)}\par
+\pard\sa120 {L42\u8211?L43 draw a semi-transparent yellow rectangle (alpha 70) over x 16\u8211?132, y 68\u8211?134. It is drawn after the code lines, so it tints them. It stands for the piece of code the user has marked.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Explanation lines (L44\u8211?L51)}\par
+\pard\sa120 {L45\u8211?L46 draw a wider blue bar, which reads as a heading. L47\u8211?L51 draw six thinner grey-brown bars, 10 units tall and 22 apart, with widths from the tuple on L48. Together they look like paragraph text.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Arrow (L52\u8211?L59)}\par
+\pard\sa120 {L53\u8211?L59 draw a filled amber triangle with its base at x = 118 (y 88\u8211?114) and its tip at (146, 101). It starts inside the code pane and points across the pane boundary at x = 132 towards the explanation text.}\par
+\pard\sa120 {\b L60\u8211?L61}{ end the painter (this must happen before the image is used) and return the image.}\par
+\pard\sb240\sa80\keepn{\b\fs24 main() (L64\u8211?L70)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L65}{ reuses an existing }{\f1\fs20 QApplication}{ or creates one. Holding the reference in }{\f1\fs20 app}{ keeps it alive while drawing.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L66\u8211?L67}{ create }{\f1\fs20 icons/}{ next to the script.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L68\u8211?L69}{ render and save }{\f1\fs20 code-explainer-\{n\}.png}{ for each size. Qt picks the PNG format from the file extension.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L70}{ prints the output folder.}\par
+\pard\sa120 {L73\u8211?L74 is the usual entry-point guard.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\li720\fi-360\sa40 1.\tab {\b The highlight slightly covers the wrong row (L43).}{ The rectangle runs from y 68 to 134. Code rows sit at y 48, 76, 104, 132\u8230?, so it covers rows 2 and 3 fully but also the top 2 units of row 4 (y 132\u8211?146). The intent was probably to mark just rows 2\u8211?3. A height of about 62 (ending around y 130) would stop above row 4.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Save failures are silent (L69).}{ }{\f1\fs20 QImage.save}{ returns }{\f1\fs20 False}{ if it fails, for example on an unwritable folder or a missing image plugin. The script ignores that and prints "wrote" anyway. Check the return value and exit with an error if it is }{\f1\fs20 False}{.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Small sizes lose detail.}{ Everything is scaled from one vector design. At 16 px the scale factor is 1/16, so the border becomes 0.25 px, code rows are under 1 px tall, and the highlight and arrow blur into the panes. If the 16 and 24 px icons matter, give them a simpler version, for example just the two panes and the arrow with no text lines.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b Pane edges at small sizes (L26\u8211?L27).}{ With antialiasing on, the two panes meet at x = 132. After scaling that is a fractional pixel, so the two panes blend into an in-between colour along that column. This is minor and only visible at small sizes.}\par
+\pard\li720\fi-360\sa40 5.\tab {\b It uses QtWidgets without needing it (L11, L65).}{ Drawing on a }{\f1\fs20 QImage}{ needs only }{\f1\fs20 QGuiApplication}{ (from QtGui). Using that drops the widgets dependency.}\par
+\pard\li720\fi-360\sa40 6.\tab {\b Magic numbers.}{ Geometry such as 12/20/232/216, the 132 split, and 30/28/22 spacing appears in several places. For example, the outer rectangle is written out twice, on L24 and L31. Named constants, or building that }{\f1\fs20 QRectF}{ once, would make changes less error-prone.}\par
+\pard\li720\fi-360\sa40 7.\tab {\b Minor:}{ }{\f1\fs20 Format_ARGB32_Premultiplied}{ is Qt's recommended format for painting and is faster. The output looks the same.}\par
+}

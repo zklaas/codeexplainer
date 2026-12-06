@@ -1,0 +1,218 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 ce_scan.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 ce_scan.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:24 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 What this file does}\par
+\pard\sa120 {\f1\fs20 ce_scan.py}{ is the part of Code Explainer that works out }{\b what code there is}{. It has two jobs:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Find the code files}{ in a project folder and record each one's language.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Split each file into "units"}{: its classes, functions and methods, with the first and last line of each. Units are nested the same way they are in the file, so a method sits inside its class.}\par
+\pard\sa120 {The rest of the app uses these results. }{\f1\fs20 code_explainer.py:716}{ calls }{\f1\fs20 scan_folder}{ to build the file list. }{\f1\fs20 ce_claude.py:249-277}{ uses }{\f1\fs20 script_language}{, }{\f1\fs20 LANG_NAMES}{ and }{\f1\fs20 FENCE}{ when it writes the prompt sent to Claude. }{\f1\fs20 ce_export.py}{ uses }{\f1\fs20 read_text}{ and }{\f1\fs20 FENCE}{.}\par
+\pard\sa120 {The docstring at L1-L15 describes the approach. A }{\b docstring}{ is a string written as the first statement of a module or function, and Python keeps it as documentation. Python files are parsed properly. Files in "brace languages" such as C or Java are handled by a hand-written scanner. For HTML, only the }{\f1\fs20 <script>}{ blocks are scanned. The file uses only Python's standard library, so it needs no extra packages.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports and settings (L17-L55)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 from __future__ import annotations}{ (L17) lets type hints such as }{\f1\fs20 str | None}{ work on older Python versions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ast}{ is Python's own parser for Python code. }{\f1\fs20 os}{ and }{\f1\fs20 pathlib.Path}{ handle files and folders. }{\f1\fs20 re}{ provides regular expressions (text patterns). }{\f1\fs20 dataclasses}{ saves you from writing boilerplate for simple classes.}\par
+\pard\sa120 {There are four lookup tables, each a }{\b dict}{ (a key \u8594? value mapping) or a }{\b set}{ (a collection of unique items):}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Name}}\cell\pard\intbl{\b {\b Purpose}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 EXTENSIONS}{ (L26)}}\cell\pard\intbl{{file extension \u8594? language id, e.g. }{\f1\fs20 ".py"}{ \u8594? }{\f1\fs20 "python"}{. }{\f1\fs20 .h}{ files count as C++.}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 LANG_NAMES}{ (L38)}}\cell\pard\intbl{{language id \u8594? display name (}{\f1\fs20 "cpp"}{ \u8594? }{\f1\fs20 "C++"}{)}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 FENCE}{ (L44)}}\cell\pard\intbl{{the tag that goes after the opening }{\f1\fs20 ```}{ of a Markdown code block}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 BRACE_LANGS}{ (L47)}}\cell\pard\intbl{{languages whose blocks use }{\f1\fs20 \{ \}}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\sa120 {\f1\fs20 SKIP_DIRS}{ (L50) lists folders that never contain the project's own code, such as }{\f1\fs20 .git}{, }{\f1\fs20 node_modules}{ and }{\f1\fs20 build}{. }{\f1\fs20 MAX_FILE_BYTES}{ and }{\f1\fs20 MAX_FILES}{ set size limits. The underscores in }{\f1\fs20 2_000_000}{ are only there to make the number easier to read.}\par
+\pard\sb240\sa80\keepn{\b\fs24 language_of (L58-L63)}\par
+\pard\sa120 {This returns the language of a file path, or }{\f1\fs20 None}{ if it isn't a code file. Minified or bundled JavaScript (}{\f1\fs20 .min.js}{, }{\f1\fs20 .bundle.js}{) is rejected on purpose, because that is generated code that nobody wants explained. }{\f1\fs20 p.suffix}{ is the extension, such as }{\f1\fs20 .py}{. }{\f1\fs20 dict.get}{ returns }{\f1\fs20 None}{ when the key is missing instead of raising an error.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The Unit class (L66-L81)}\par
+\pard\sa120 {The }{\f1\fs20 @dataclass}{ decorator writes the }{\f1\fs20 __init__}{ method automatically from the fields listed in the class. Each unit records:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 kind}{: what sort of unit it is (}{\f1\fs20 "class"}{, }{\f1\fs20 "method"}{, }{\f1\fs20 "async function"}{, \u8230?)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 name}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 start}{ and }{\f1\fs20 end}{: line numbers. They start at 1 and include both ends.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 children}{: the units nested inside this one. }{\f1\fs20 field(default_factory=list)}{ gives every unit its own new empty list. A plain }{\f1\fs20 = []}{ would make all units share one list.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 qual}{: the "qualified" name, a dotted path such as }{\f1\fs20 Shape.area}\par
+\pard\sa120 {\f1\fs20 walk()}{ (L78) is a }{\b generator}{. }{\f1\fs20 yield}{ hands back one value at a time, and }{\f1\fs20 yield from}{ passes along every value from another generator. The result is that }{\f1\fs20 walk()}{ produces the unit and then all of its descendants, at any depth.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Working with the folder and the units (L85-L154)}\par
+\pard\sa120 {\f1\fs20 scan_folder}{ (L85) uses }{\f1\fs20 os.walk}{, which visits every folder under }{\f1\fs20 root}{. Assigning to }{\f1\fs20 dirnames[:]}{ (L91) changes the list }{\i in place}{, and }{\f1\fs20 os.walk}{ reads that list to decide which subfolders to visit next. Removing a name therefore stops the walk from going into that folder. The function skips hidden folders (names starting with }{\f1\fs20 .}{), the folders in }{\f1\fs20 SKIP_DIRS}{, and }{\f1\fs20 *.egg-info}{ folders. It also skips symlinks and files that are too large. The }{\f1\fs20 try/except OSError}{ (L99-L103) catches files that disappear or can't be read. The return value is a pair: the list of files, and }{\f1\fs20 True}{ if the }{\f1\fs20 max_files}{ limit cut the list short.}\par
+\pard\sa120 {\f1\fs20 read_text}{ (L110) reads the raw bytes of a file and decodes them. It tries UTF-8 first. }{\f1\fs20 utf-8-sig}{ also removes a "byte order mark" at the start, if there is one. If UTF-8 fails, it falls back to Latin-1, which accepts any sequence of bytes, so reading never fails.}\par
+\pard\sa120 {\f1\fs20 units_for}{ (L120) picks the parser that matches the language, then calls }{\f1\fs20 _qualify}{ (L133). }{\f1\fs20 _qualify}{ is }{\b recursive}{: it calls itself on each unit's children, building up dotted names such as }{\f1\fs20 Shape.area}{ as it goes down.}\par
+\pard\sa120 {\f1\fs20 find_unit}{ (L139) looks up a unit by its dotted name. }{\f1\fs20 innermost_at}{ (L147) finds the }{\i smallest}{ unit that contains a given line. For example, a line inside a method gives the method, not the class around it.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Python (L158-L218)}\par
+\pard\sb240\sa80\keepn{\b\fs22 The parser path (L158-L186)}\par
+\pard\sa120 {\f1\fs20 ast.parse}{ turns the source code into a tree of }{\b nodes}{: objects such as }{\f1\fs20 FunctionDef}{ and }{\f1\fs20 ClassDef}{, each with attributes like }{\f1\fs20 lineno}{ (start line), }{\f1\fs20 end_lineno}{ and }{\f1\fs20 body}{ (its statements). The inner function }{\f1\fs20 visit}{ goes through a list of statements:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Functions and classes}{ (L167-L177): the start line is the earliest line among the }{\f1\fs20 def}{ and its decorators (}{\f1\fs20 min(...)}{, L168). A function inside a class is called a "method", and }{\f1\fs20 async def}{ gets an "async " prefix. }{\f1\fs20 visit}{ then calls itself on the body to find nested units.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Blocks that might hide definitions}{ (L178-L183): }{\f1\fs20 if}{, }{\f1\fs20 try}{, }{\f1\fs20 with}{, }{\f1\fs20 for}{ and }{\f1\fs20 while}{. A common example is a function defined inside }{\f1\fs20 if TYPE_CHECKING:}{. }{\f1\fs20 getattr(n, part, [])}{ reads an attribute by name and returns }{\f1\fs20 []}{ if it doesn't exist. Not every node has }{\f1\fs20 orelse}{ or }{\f1\fs20 finalbody}{. }{\f1\fs20 try}{ nodes also have }{\f1\fs20 handlers}{, which are the }{\f1\fs20 except}{ blocks.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The fallback when the file has a syntax error (L189-L218)}\par
+\pard\sa120 {\f1\fs20 ast.parse}{ fails on broken code, so }{\f1\fs20 _python_regex_units}{ reads the file line by line instead:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _PY_DEF}{ (L189) is a regular expression that matches lines like }{\f1\fs20     async def name}{. It captures three groups: the indentation, the keyword, and the name.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {For each match, the end of the unit is the first later line that isn't blank, isn't a comment, and is indented no deeper than the }{\f1\fs20 def}{ (L203-L208). Trailing blank lines are then trimmed off (L209). }{\f1\fs20 expandtabs()}{ turns tabs into spaces so that indentation can be compared.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A }{\b stack}{ (a list used last-in, first-out) keeps track of which units are still "open" (L211-L217). Before a new unit is added, the stack drops every entry indented as deep as or deeper than the new one. Whatever is left on top is the new unit's parent.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Brace languages (L222-L525)}\par
+\pard\sa120 {These languages have no parser in the standard library, so this file uses a simpler idea: }{\b find each }{\f1\fs20 \{}{\b , look at the text just before it, and decide whether that text names a function or a class.}{ First, though, the braces inside strings and comments have to be ignored.}\par
+\pard\sb240\sa80\keepn{\b\fs22 code_mask (L222-L311)}\par
+\pard\sa120 {This builds a list of }{\f1\fs20 True}{/}{\f1\fs20 False}{ values with one entry per character. }{\f1\fs20 True}{ means the character is real code. }{\f1\fs20 False}{ means it is inside a comment or a string. A }{\f1\fs20 while}{ loop walks through the text and handles each case in turn:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 //}{ comments up to the end of the line (L233) and }{\f1\fs20 /* ... */}{ comments (L240).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Rust lifetimes}{ such as }{\f1\fs20 'a}{ (L247). In Rust, }{\f1\fs20 '}{ doesn't always start a character literal, so these are not treated as strings.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Strings}{ (L251-L282) in }{\f1\fs20 "}{, }{\f1\fs20 '}{ or }{\f1\fs20 `}{ quotes. Backticks only count as quotes in JS/TS, Go and Kotlin. The code also handles C++ raw strings }{\f1\fs20 R"delim(...)delim"}{ (L252-L262) and triple-quoted strings }{\f1\fs20 """..."""}{ (L263). Inside a normal string, a backslash skips the next character, so }{\f1\fs20 \\"}{ does not end the string. An unterminated string stops at the end of its line.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JavaScript regular-expression literals}{ such as }{\f1\fs20 /ab+c/}{ (L283-L307). A }{\f1\fs20 /}{ can mean division or the start of a regex. The variable }{\f1\fs20 last_sig}{ remembers the last meaningful character before it: after }{\f1\fs20 (}{, }{\f1\fs20 =}{ or }{\f1\fs20 ,}{ it must be a regex, and after a name or number it is division. The loop at L287 uses Python's }{\f1\fs20 while ... else}{: the }{\f1\fs20 else}{ branch runs only if the loop finished without hitting }{\f1\fs20 break}{, which here means no closing slash was found.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Naming a block: _header_name (L338-L397)}\par
+\pard\sa120 {The "header" is the code between the end of the previous statement and the }{\f1\fs20 \{}{. This function returns }{\f1\fs20 (kind, name)}{ or }{\f1\fs20 None}{. It tries several checks in order:}\par
+\pard\li720\fi-360\sa40 1.\tab {Collapse runs of whitespace, and remove C++ access labels such as }{\f1\fs20 public:}{ using }{\f1\fs20 _ACCESS}{ (L335).}\par
+\pard\li720\fi-360\sa40 2.\tab {If the header starts with a word from }{\f1\fs20 CONTROL}{ (L314), such as }{\f1\fs20 if}{, }{\f1\fs20 for}{ or }{\f1\fs20 while}{, the block isn't a definition. }{\f1\fs20 CONTROL - \{...\}}{ is set subtraction: }{\f1\fs20 function}{, }{\f1\fs20 fn}{ and similar are taken out of the list because they }{\i do}{ start definitions.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Go}{-specific patterns: }{\f1\fs20 type X struct}{ and methods with a receiver, }{\f1\fs20 func (p *P) M}{, which is named }{\f1\fs20 P.M}{ (L348-L355).}\par
+\pard\li720\fi-360\sa40 4.\tab {\b Rust}{ }{\f1\fs20 impl}{ blocks, with the generic parameters }{\f1\fs20 <...>}{ removed (L356-L359).}\par
+\pard\li720\fi-360\sa40 5.\tab {\f1\fs20 _CLASSLIKE}{ (L320): an optional list of modifiers (}{\f1\fs20 public}{, }{\f1\fs20 abstract}{, }{\f1\fs20 export}{, \u8230?) followed by }{\f1\fs20 class}{, }{\f1\fs20 struct}{, }{\f1\fs20 interface}{, }{\f1\fs20 namespace}{, }{\f1\fs20 trait}{ and similar, then a name.}\par
+\pard\li720\fi-360\sa40 6.\tab {\f1\fs20 _KEYWORD_FN}{ (L326): }{\f1\fs20 function name}{, }{\f1\fs20 func name}{, }{\f1\fs20 fn name}{, }{\f1\fs20 fun name}{.}\par
+\pard\li720\fi-360\sa40 7.\tab {JS/TS arrow functions assigned to a name, such as }{\f1\fs20 const add = (a, b) =>}{ (L368-L371, pattern at L329).}\par
+\pard\li720\fi-360\sa40 8.\tab {\b The C/C++/Java style}{ }{\f1\fs20 name(args) qualifiers \{}{ (L373-L396). The code finds the first top-level }{\f1\fs20 (}{, takes the identifier just before it, and uses }{\f1\fs20 _match_paren}{ (L400) to find the matching }{\f1\fs20 )}{. It then checks that the rest of the header contains only allowed "tail" words (}{\f1\fs20 _TAIL_OK}{, L331), such as }{\f1\fs20 const}{, }{\f1\fs20 override}{, }{\f1\fs20 -> int}{ or }{\f1\fs20 throws X}{. Without that check, a call like }{\f1\fs20 foo(x) \{}{ or }{\f1\fs20 @Annotation(...)}{ would be mistaken for a function. If the parenthesis is never closed, the header is a call that takes a callback, so the function returns }{\f1\fs20 None}{.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Building the tree: brace_units (L412-L475)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 line_starts}{ records the position where each line begins. }{\f1\fs20 line_of}{ uses }{\f1\fs20 bisect.bisect_right}{, a fast binary search, to turn a character position into a line number. }{\f1\fs20 line_offset}{ shifts the result, which is how HTML script blocks report lines in the page rather than in the block. The }{\f1\fs20 import bisect}{ inside the function works, although imports normally go at the top of the file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The main loop (L428) looks only at code characters. It counts parentheses, and a }{\f1\fs20 ;}{ outside parentheses marks where the next header starts (}{\f1\fs20 seg_start}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {On }{\f1\fs20 \{}{ (L437): the code builds the header text, using spaces in place of comments and strings and dropping }{\f1\fs20 #}{ preprocessor lines, then calls }{\f1\fs20 _header_name}{. It usually does this only when outside parentheses. The exception is a JS arrow function passed as an argument. A function whose parent is a class-like unit becomes a "method". So does a top-level C++ function named }{\f1\fs20 Class::name}{ (L451). The }{\b stack}{ saves the unit, or }{\f1\fs20 None}{ for unnamed blocks such as }{\f1\fs20 if}{ bodies, together with the paren count, which is restored later.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {On }{\f1\fs20 \}}{ (L458): the code pops the stack, sets the unit's end line, and attaches the unit to the nearest named ancestor. If there is none, the unit goes into }{\f1\fs20 roots}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Units still open at the end of the file (missing braces) are closed at the last line (L466-L472).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Finally, }{\f1\fs20 _sort}{ orders units by start line, recursively. }{\f1\fs20 _extend_doc_comments}{ moves each start line up to include the comment lines and annotations directly above it, such as }{\f1\fs20 /** ... */}{, }{\f1\fs20 ///}{ and }{\f1\fs20 @Override}{ (}{\f1\fs20 _COMMENT_LINE}{, L514).}\par
+\pard\sa120 {\f1\fs20 _header_start}{ (L478) finds where a unit's first line really is. It skips preprocessor lines and access labels, and if there is a blank line inside the header, it starts after the last one. That stops a unit from reaching back over an unrelated paragraph of code.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 HTML (L528-L548)}\par
+\pard\sa120 {\f1\fs20 _SCRIPT}{ finds }{\f1\fs20 <script ...>...</script>}{ tags. Two regex flags are used: }{\f1\fs20 re.S}{ lets }{\f1\fs20 .}{ match newlines too, and }{\f1\fs20 re.I}{ ignores upper/lower case. }{\f1\fs20 .*?}{ is a }{\i non-greedy}{ match, so each match stops at the nearest closing tag. The function skips scripts that are external (they have }{\f1\fs20 src=}{), empty, or of a non-JavaScript }{\f1\fs20 type}{, such as }{\f1\fs20 type="text/template"}{. Each remaining block becomes a }{\f1\fs20 script}{ unit named }{\f1\fs20 block 1}{, }{\f1\fs20 block 2}{ and so on. The line numbers come from counting }{\f1\fs20 \\n}{ characters before the match, and the block's contents are scanned with }{\f1\fs20 brace_units}{ as JavaScript, using the right line offset.}\par
+\pard\sb240\sa80\keepn{\b\fs24 script_language (L551-L553)}\par
+\pard\sa120 {This returns the language name that Claude is told. An HTML page's units are all scripts, so they are labelled "HTML" here, but their contents are scanned as JavaScript.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Limits to keep in mind}\par
+\pard\sa120 {The brace-language scanner uses rules of thumb, not a real parser. Unusual syntax can give a wrong name or miss a unit: C++ templates and macros, JSX, or a regex that follows a }{\f1\fs20 )}{. The design accepts this so that the module covers many languages with no outside libraries. The file }{\f1\fs20 _code_explainer_check.py}{ has small tests for these cases, at roughly lines 170-281.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 10:26 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_scan.py: finding code files and the units inside them}\par
+\pard\sa120 {This module finds the source files in a folder and splits each file into "units": classes, functions, methods and similar blocks. Each unit has its line range and is nested inside its parent. It uses only the standard library. }{\f1\fs20 code_explainer.py:716}{ and }{\f1\fs20 ce_claude.py:260}{ use it to list files, }{\f1\fs20 units_for}{ / }{\f1\fs20 find_unit}{ / }{\f1\fs20 innermost_at}{ let you pick a unit, and }{\f1\fs20 FENCE}{ / }{\f1\fs20 LANG_NAMES}{ label the code sent to Claude (}{\f1\fs20 ce_claude.py:249}{, }{\f1\fs20 ce_claude.py:277}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 Module docstring and tables (L1-L55)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L1-L15}{ describe three ways of finding units: Python's }{\f1\fs20 ast}{ module (with a regex fallback), a single brace-matching scanner for the C-family languages, and HTML }{\f1\fs20 <script>}{ blocks scanned as JavaScript.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 EXTENSIONS}{ (L26-L37) maps file extensions to language ids. }{\f1\fs20 .h}{ counts as }{\f1\fs20 cpp}{, so C headers are labelled C++. That does no harm because C and C++ use the same scanner.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 LANG_NAMES}{ (L38-L42) holds display names. }{\f1\fs20 FENCE}{ (L44-L46) holds Markdown code-fence tags. }{\f1\fs20 BRACE_LANGS}{ (L47-L48) lists the languages that go to the brace scanner.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 SKIP_DIRS}{\b , }{\f1\fs20 MAX_FILE_BYTES}{\b , }{\f1\fs20 MAX_FILES}{ (L50-L55) skip vendored, build and tool folders, files over 2 MB, and anything past 5000 files.}\par
+\pard\sb240\sa80\keepn{\b\fs24 language_of and Unit (L58-L81)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 language_of}{ (L58-L63) returns }{\f1\fs20 None}{ for minified or bundled JS (L61). Otherwise it looks up the lower-cased suffix.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 Unit}{ (L66-L81) is a plain tree node:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 start}{/}{\f1\fs20 end}{ are 1-based and inclusive, and }{\f1\fs20 start}{ already includes decorators and doc comments.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 qual}{ is the dotted path, filled in later by }{\f1\fs20 _qualify}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 walk()}{ does a pre-order traversal, visiting each unit before its children.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Folder-level helpers (L85-L154)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 scan_folder}{ (L85-L107) walks the folder with }{\f1\fs20 os.walk}{:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Assigning to }{\f1\fs20 dirnames[:]}{ (L91) prunes skipped, hidden and }{\f1\fs20 *.egg-info}{ folders and fixes the walk order, so the results come out sorted.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Symlinked files and files over the size limit are dropped (L100). An }{\f1\fs20 OSError}{ from }{\f1\fs20 stat}{ skips the file.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It returns }{\f1\fs20 (list, truncated)}{. Paths are POSIX-style and relative to the root.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 read_text}{ (L110-L117) tries UTF-8, with or without a byte-order mark (BOM), then falls back to Latin-1. Latin-1 never fails, so the function always returns text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 units_for}{ (L120-L130) picks the parser for the language, then runs }{\f1\fs20 _qualify}{ (L133-L136), which sets }{\f1\fs20 qual}{ recursively, e.g. }{\f1\fs20 Shape.area}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 find_unit}{ (L139-L144) returns the first unit, in pre-order, whose }{\f1\fs20 qual}{ matches.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 innermost_at}{ (L147-L154) returns the unit containing a line that spans the fewest lines.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Python (L158-L218)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 python_units}{ (L158-L186) parses the file with }{\f1\fs20 ast}{ and recurses with }{\f1\fs20 visit(body, in_class)}{:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The start line is the earliest of the }{\f1\fs20 def}{/}{\f1\fs20 class}{ line and any decorator lines (L168).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The kind is }{\f1\fs20 class}{, }{\f1\fs20 function}{ or }{\f1\fs20 method}{, with an }{\f1\fs20 async }{ prefix where it applies (L169-L174). The end line is }{\f1\fs20 end_lineno}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Outside class bodies it also looks inside }{\f1\fs20 if}{, }{\f1\fs20 try}{, }{\f1\fs20 with}{, }{\f1\fs20 for}{ and }{\f1\fs20 while}{ (L178-L183). It covers their }{\f1\fs20 body}{, }{\f1\fs20 orelse}{, }{\f1\fs20 finalbody}{ and the }{\f1\fs20 except}{ handlers, so definitions under }{\f1\fs20 if TYPE_CHECKING:}{ or in try/except import blocks are found. These are added to the current level, not nested under the statement.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _python_regex_units}{ (L192-L218) is the fallback when parsing fails:}\par
+\pard\li1080\fi-360\sa40 1.\tab {It collects every }{\f1\fs20 def}{/}{\f1\fs20 class}{ line along with its indentation after tab expansion (L196-L199).}\par
+\pard\li1080\fi-360\sa40 2.\tab {Each unit ends at the next non-blank, non-comment line that is indented no deeper than the }{\f1\fs20 def}{/}{\f1\fs20 class}{ line (L203-L208). Trailing blank lines are then trimmed (L209-L210).}\par
+\pard\li1080\fi-360\sa40 3.\tab {Nesting comes from an indentation stack (L211-L217). A }{\f1\fs20 def}{ directly inside a class becomes a }{\f1\fs20 method}{.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The brace scanner: separating code from strings and comments (L222-L311)}\par
+\pard\sa120 {\f1\fs20 code_mask}{ returns one boolean per character: }{\f1\fs20 True}{ for code, }{\f1\fs20 False}{ for characters inside strings and comments. Everything after it reads only the code characters. It scans left to right:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 //}{\b  and }{\f1\fs20 /* */}{\b  comments}{ (L233-L246) are masked to the end of the line or to the closing }{\f1\fs20 */}{. If a block comment is never closed, everything after it is masked.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Rust lifetimes}{ (L247-L250): a }{\f1\fs20 '}{ followed by an identifier and no closing quote is a lifetime like }{\f1\fs20 'a}{, not the start of a character literal.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b String literals}{ (L251-L282) start with }{\f1\fs20 "}{ or }{\f1\fs20 '}{ in every language. Backticks count as quotes only in JS/TS, Go and Kotlin. Special cases:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {C++ raw strings }{\f1\fs20 R"delim( \u8230? )delim"}{ (L252-L262).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Triple-quoted text blocks in Kotlin, Swift, Java and C# (L263-L265).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise the scan honours backslash escapes. A non-backtick string stops at the end of its line even if unterminated, which limits the damage from a stray quote (L275-L276).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JS regex literals}{ (L283-L307): a }{\f1\fs20 /}{ counts as the start of a regex when the last significant character is empty or one of a set of operators and punctuation. This is the usual heuristic for telling a regex from division. Inside the regex it tracks }{\f1\fs20 [...]}{ character classes, so }{\f1\fs20 /[/]/}{ works. If there is no closing slash on the line, the }{\f1\fs20 /}{ is treated as division (the }{\f1\fs20 while \u8230? else}{ at L299).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L308-L309}{ update }{\f1\fs20 last_sig}{. Every identifier character becomes }{\f1\fs20 "a"}{, so a }{\f1\fs20 /}{ after a word is always read as division.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The brace scanner: naming a block (L314-L409)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 CONTROL}{ (L314-L319) lists keywords whose }{\f1\fs20 (}{ or }{\f1\fs20 \{}{ never names a unit.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The regexes}{ (L320-L335):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _CLASSLIKE}{ matches optional modifiers followed by }{\f1\fs20 class}{, }{\f1\fs20 struct}{, }{\f1\fs20 interface}{, }{\f1\fs20 enum}{, }{\f1\fs20 trait}{, }{\f1\fs20 impl}{, }{\f1\fs20 namespace}{, etc. and a name (which may contain }{\f1\fs20 ::}{ or }{\f1\fs20 .}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _KEYWORD_FN}{ matches }{\f1\fs20 function}{/}{\f1\fs20 func}{/}{\f1\fs20 fn}{/}{\f1\fs20 fun}{ followed by a name. It allows a Go receiver and generic parameters in between.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _ASSIGNED_FN}{ and }{\f1\fs20 _ASSIGNED_ARROW}{ match JS-style }{\f1\fs20 name = function\u8230?}{ and }{\f1\fs20 name = (\u8230?) =>}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _TAIL_OK}{ lists what may come between }{\f1\fs20 )}{ and }{\f1\fs20 \{}{ in a definition: }{\f1\fs20 const}{, }{\f1\fs20 override}{, }{\f1\fs20 throws}{, return types, C++ initialiser lists after }{\f1\fs20 :}{, }{\f1\fs20 where}{ clauses, attributes.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _ACCESS}{ matches C++ and Qt access labels such as }{\f1\fs20 public:}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _header_name}{ (L338-L397) gets the code before a }{\f1\fs20 \{}{ and returns }{\f1\fs20 (kind, name)}{ or }{\f1\fs20 None}{. It tries these in order:}\par
+\pard\li1080\fi-360\sa40 1.\tab {Collapse whitespace and strip access labels (L341-L342). If the first word is a control keyword, return }{\f1\fs20 None}{ (L345-L347).}\par
+\pard\li1080\fi-360\sa40 2.\tab {Go only: }{\f1\fs20 type X struct/interface}{, then methods with a receiver, named }{\f1\fs20 Recv.Method}{ (L348-L355).}\par
+\pard\li1080\fi-360\sa40 3.\tab {Rust only: }{\f1\fs20 impl<\u8230?> Type}{ blocks, with generics removed from the name (L356-L359).}\par
+\pard\li1080\fi-360\sa40 4.\tab {Class-like declarations, but only if no }{\f1\fs20 (}{ comes before the keyword, so }{\f1\fs20 foo(class X \u8230?}{ doesn't count (L360-L364).}\par
+\pard\li1080\fi-360\sa40 5.\tab {Keyword-introduced functions (L365-L367).}\par
+\pard\li1080\fi-360\sa40 6.\tab {JS/TS only: arrow functions assigned to a name (L368-L371).}\par
+\pard\li1080\fi-360\sa40 7.\tab {Otherwise, find the first top-level }{\f1\fs20 (}{ that has an identifier before it (L373-L397). If that }{\f1\fs20 (}{ is never closed, the block is a callback inside a call and gets no name (L380-L381). A Java/Kotlin annotation like }{\f1\fs20 @Foo(...)}{ is skipped (L382). If the name is a control keyword, it fails, except for an anonymous JS }{\f1\fs20 function}{, which takes its name from the assignment (L385-L390). If the text after }{\f1\fs20 )}{ matches }{\f1\fs20 _TAIL_OK}{, the block is a function (L391-L392).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _match_paren}{ (L400-L409) is a simple depth counter that returns the index of the matching }{\f1\fs20 )}{.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The brace scanner: building the tree (L412-L511)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 brace_units}{ (L412-L475) builds a table of line-start offsets and uses }{\f1\fs20 bisect}{ to turn a character offset into a line number. }{\f1\fs20 line_offset}{ is there for HTML script bodies. It then walks only the code characters and keeps these pieces of state:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 paren}{: how many parentheses are open.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 seg_start}{: where the current header began. It is reset by }{\f1\fs20 ;}{ outside parentheses, by }{\f1\fs20 \{}{ and by }{\f1\fs20 \}}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 stack}{: one }{\f1\fs20 (unit or None, saved paren depth)}{ entry per open brace. The saved depth lets a callback's body be parsed with }{\f1\fs20 paren = 0}{ and restores the outer depth at }{\f1\fs20 \}}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b On }{\f1\fs20 \{}{ (L437-L457):}\par
+\pard\li1080\fi-360\sa40 1.\tab {Build the header, with masked characters turned into spaces and lines starting with }{\f1\fs20 #}{ dropped (preprocessor lines, attributes) (L438-L439).}\par
+\pard\li1080\fi-360\sa40 2.\tab {Name the header only if }{\f1\fs20 paren == 0}{, or if a JS/TS header ends in }{\f1\fs20 =>}{ (L441).}\par
+\pard\li1080\fi-360\sa40 3.\tab {Choose the kind (L446-L452). A function directly inside a class-like parent becomes a }{\f1\fs20 method}{. A top-level function whose name contains }{\f1\fs20 Foo::bar}{ also becomes a }{\f1\fs20 method}{.}\par
+\pard\li1080\fi-360\sa40 4.\tab {Compute the start line with }{\f1\fs20 _header_start}{ (L453).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b On }{\f1\fs20 \}}{ (L458-L465): pop the entry, set }{\f1\fs20 end}{, and attach the unit to the nearest named block still open. Because a child closes before its parent, children are attached first, which is why the tree is sorted afterwards. Blocks without a name are transparent: their named descendants go to the nearest named ancestor.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L466-L472}{ close any blocks left open at the end of a file with unbalanced braces.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L473-L474}{: }{\f1\fs20 _sort}{ (L508-L511) orders units by start line, and }{\f1\fs20 _extend_doc_comments}{ (L517-L524) moves each start line up over the comment and annotation lines directly above it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _header_start}{ (L478-L501) finds the header's first code character:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It skips whitespace, masked characters and a }{\f1\fs20 ,}{ left over from a previous object member.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It skips }{\f1\fs20 #}{ lines and access labels.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If a blank line appears inside the header, it starts after the last one (L496-L499). This matters for languages without semicolons, where the previous statement is still part of the header.}\par
+\pard\sb240\sa80\keepn{\b\fs24 HTML (L528-L548)}\par
+\pard\sa120 {\f1\fs20 html_units}{ finds each }{\f1\fs20 <script>}{ block with a regex. It skips scripts with a }{\f1\fs20 src=}{ attribute, empty scripts, and scripts whose }{\f1\fs20 type}{ is not JavaScript-like (L536-L540). Each remaining block becomes a }{\f1\fs20 script}{ unit named }{\f1\fs20 block N}{. Its children come from }{\f1\fs20 brace_units}{ run on the script body, with }{\f1\fs20 line_offset}{ set so the line numbers match the page.}\par
+\pard\sb240\sa80\keepn{\b\fs24 script_language (L551-L553)}\par
+\pard\sa120 {Returns the display name sent to Claude.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\sa120 {\b Bugs}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unbalanced files (L468-L472).}{ The stack is never popped in this loop, and }{\f1\fs20 reversed(stack)}{ also finds deeper entries. With two named blocks left open, A and B, B is attached to A and then A is attached to B. That is a cycle, so }{\f1\fs20 _sort}{ (L473) and }{\f1\fs20 walk()}{ recurse until Python raises }{\f1\fs20 RecursionError}{. A file being edited with a missing }{\f1\fs20 \}}{ triggers it. Fix: pop entries as you go, or search only the entries below the current one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 template<typename T, class U> U f(...)}{\b  (L320-L325, L360-L364).}{ }{\f1\fs20 _CLASSLIKE}{ matches }{\f1\fs20  class U}{ inside the template parameters, and no }{\f1\fs20 (}{ comes before it, so the function is reported as }{\f1\fs20 class U}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b C functions returning }{\f1\fs20 struct}{\b  or }{\f1\fs20 enum}{\b  (L360-L364).}{ }{\f1\fs20 struct node *new_node(int v) \{}{ is named }{\f1\fs20 struct node}{, for the same reason as the template case.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 enum class Color}{\b  (L320-L325).}{ }{\f1\fs20 enum}{ is in the modifier list, so it is consumed as a modifier and the kind comes out as }{\f1\fs20 class}{. The }{\f1\fs20 (?:\\s+class|\\s+struct)?}{ meant for this case never applies.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Anonymous TS class (L320-L325).}{ }{\f1\fs20 export default class extends Base \{}{ gets the name }{\f1\fs20 extends}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JS private methods (L439, L488).}{ Lines starting with }{\f1\fs20 #}{ are dropped as if they were preprocessor lines, so a method like }{\f1\fs20 #helper() \{}{ loses its header and gets no name.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Regex literals after keywords (L283, L309).}{ After }{\f1\fs20 return}{, }{\f1\fs20 typeof}{ or }{\f1\fs20 case}{, }{\f1\fs20 last_sig}{ is }{\f1\fs20 "a"}{, so }{\f1\fs20 return /\\\{/.test(s)}{ is read as division and the }{\f1\fs20 \{}{ is counted as a brace.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Python:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 visit}{ doesn't look inside }{\f1\fs20 if}{, }{\f1\fs20 try}{ and similar blocks within class bodies (}{\f1\fs20 and not in_class}{, L178).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It also skips }{\f1\fs20 AsyncFor}{, }{\f1\fs20 AsyncWith}{, }{\f1\fs20 Match}{ and }{\f1\fs20 TryStar}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ast.parse}{ can raise }{\f1\fs20 RecursionError}{ or }{\f1\fs20 MemoryError}{, which L161 doesn't catch.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 script_language("html")}{\b  returns }{\f1\fs20 "HTML"}{\b .}{ The docstring at L552 says an HTML page's scripts are JavaScript, so either the code or the docstring is wrong (the value is used at }{\f1\fs20 ce_claude.py:249}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 scan_folder}{\b  reports truncation when there was none (L105-L106).}{ It returns }{\f1\fs20 True}{ as soon as it reaches }{\f1\fs20 max_files}{, even when exactly that many files exist.}\par
+\pard\sa120 {\b Edge cases the brace scanner misses}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Strings and comments it doesn't model:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Nested block comments in Rust, Swift and Kotlin.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Rust }{\f1\fs20 r#"\u8230?"#}{ and Swift }{\f1\fs20 #"\u8230?"#}{ raw strings.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {C# }{\f1\fs20 @"\u8230?"}{ verbatim strings, where a backslash is not an escape.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Go raw strings in backticks, where escapes are wrongly honoured at L269.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {JS template literals with backticks nested inside }{\f1\fs20 $\{\u8230?\}}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b JSX/TSX.}{ An apostrophe in text, as in }{\f1\fs20 Don't}{, starts a "string" that masks the rest of the line, and }{\f1\fs20 </div>}{ can look like the start of a regex.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Braces in preprocessor lines.}{ They are counted, so }{\f1\fs20 #if \u8230? \{ #else \{ #endif}{ or a }{\f1\fs20 #define}{ containing }{\f1\fs20 \{}{ breaks the nesting.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Kotlin names in backticks}{, as in fun `my test`(), are masked out, so these functions get no name.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Rust }{\f1\fs20 mod name \{}{\b  is not recognised.}{ }{\f1\fs20 module}{ appears in }{\f1\fs20 _CLASSLIKE}{, but }{\f1\fs20 mod}{ doesn't.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Java anonymous classes.}{ }{\f1\fs20 new Runnable() \{}{ is reported as a function named }{\f1\fs20 Runnable}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Start lines in languages without semicolons}{ (Go, Kotlin, Swift, semicolon-free JS) depend on a blank line before the definition (L496-L499). Without one, the start line goes back to the previous statement.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _COMMENT_LINE}{\b  (L514)}{ treats any line starting with }{\f1\fs20 *}{ as a comment, and it doesn't include Rust }{\f1\fs20 #[\u8230?]}{ or C# }{\f1\fs20 [Attr]}{ lines above a definition. Python units never include the comments above them, unlike brace-language units.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Duplicate names.}{ }{\f1\fs20 find_unit}{ (L139) returns the first match when names repeat (overloads, conditional redefinitions). }{\f1\fs20 qual}{ can also be ambiguous, because names may already contain }{\f1\fs20 .}{ or }{\f1\fs20 ::}{ (}{\f1\fs20 P.M}{, }{\f1\fs20 Foo::bar}{, }{\f1\fs20 Trait for Type}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 SKIP_DIRS}{\b  (L50-L53)}{ includes names like }{\f1\fs20 bin}{, }{\f1\fs20 build}{, }{\f1\fs20 out}{, }{\f1\fs20 env}{ and }{\f1\fs20 target}{, which are sometimes real source packages.}\par
+\pard\sa120 {\b Simplifications}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unused or redundant code:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 single_is_string}{ (L227) is never used.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The condition at L269 reduces to }{\f1\fs20 text[j] == "\\\\"}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 \{"impl": \u8230?\}.get(kw, kw)}{ at L363 always returns }{\f1\fs20 kw}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 m.end() > 0}{ at L492 is always true, because }{\f1\fs20 _ACCESS}{ requires at least one match.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {In the Python fallback, the raw-indent half of the check at L205-L206 is implied by the expanded-indent half.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 "utf-8"}{ attempt at L112 can never succeed where }{\f1\fs20 "utf-8-sig"}{ failed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Other cleanups:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Every dot-prefixed entry in }{\f1\fs20 SKIP_DIRS}{ is already caught by }{\f1\fs20 startswith(".")}{ at L92.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 FENCE}{ is an identity map that could be built from }{\f1\fs20 LANG_NAMES}{' keys.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Move }{\f1\fs20 import bisect}{ (L419) to the top of the module.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Speed.}{ }{\f1\fs20 brace_units}{ and }{\f1\fs20 code_mask}{ loop over every character in Python, and }{\f1\fs20 _python_regex_units}{ is quadratic in the number of lines. This is fine for typical files but slow near the 2 MB limit.}\par
+}

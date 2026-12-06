@@ -1,0 +1,380 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 code_explainer.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 code_explainer.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-04 16:24 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 code_explainer.py: the main program of Code Explainer}\par
+\pard\sb240\sa80\keepn{\b\fs24 What it does, in plain words}\par
+\pard\sa120 {This file is the desktop program you are using now. It opens a window with three areas:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Left:}{ a list of the code files in an application's folder, with the classes and functions inside each file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Middle:}{ the code of the file you picked, with line numbers.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Right:}{ Claude's explanation of that code. It is Markdown, and references like "L12\u8211?L20" are clickable.}\par
+\pard\sa120 {When you press }{\b Explain}{, the program starts a separate helper program (the "launcher", }{\f1\fs20 claude-code-explainer-docker}{). The launcher runs Claude inside a locked-down container. The explanation streams back a little at a time and is shown as it arrives. When it is complete it is saved, so the next time you open the same code it appears instantly.}\par
+\pard\sa120 {This file only builds the window and reacts to what you click. The real work is done by helper modules imported at L32\u8211?L35:}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Module}}\cell\pard\intbl{\b {\b What it does (checked in the source)}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 ce_claude}{ (as }{\f1\fs20 cc}{)}}\cell\pard\intbl{{settings, sign-in state, building the request for Claude, parsing Claude's output, saving and loading explanations}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 ce_scan}}\cell\pard\intbl{{finding code files in a folder and the classes and functions in each file}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 ce_export}}\cell\pard\intbl{{writing explanations as RTF, ODT, HTML or Markdown documents, and the "archive"}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 ce_highlight}}\cell\pard\intbl{{colouring the code (syntax highlighting)}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 ce_signin}}\cell\pard\intbl{{the sign-in conversation, imported later at L214}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L1\u8211?L41: Setup}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L1}{ }{\f1\fs20 #!/usr/bin/env python3}{ is a "shebang" line. On Linux it lets you run the file directly (}{\f1\fs20 ./code_explainer.py}{) and tells the system to use Python 3 for it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L2\u8211?L11}{ is a }{\i docstring}{: a string at the top of a file that describes it. Python stores it but doesn't run it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L13}{ }{\f1\fs20 from __future__ import annotations}{ makes Python treat type hints such as }{\f1\fs20 Path | None}{ (L437) as plain text. They are never evaluated at run time, so they work even on older Python versions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L15\u8211?L20}{ import standard-library modules:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 html}{, for escaping text so }{\f1\fs20 <}{ shows as a character and isn't read as a tag}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 threading}{, for running work in the background}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 time}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 Path}{, an object-based way to handle file paths}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L22\u8211?L30}{ import from }{\b PyQt6}{, the Python version of the Qt toolkit for building windows, buttons and menus. Every name starting with }{\f1\fs20 Q}{ comes from there.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L37\u8211?L41}{ set constants, written in CAPITALS by convention:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 HERE}{ is the folder this file lives in.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ROLE_PATH}{ and }{\f1\fs20 ROLE_UNIT}{ are "slots" for hiding extra data inside list and tree items (used from L784 on). Qt reserves }{\f1\fs20 UserRole}{ and the numbers above it for this.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Two small helpers (L44\u8211?L50)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 fit}{ (L44) sizes a window to the size you ask for, but never larger than the screen. }{\f1\fs20 min(a, b)}{ picks the smaller number.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 is_dark}{ (L49) checks whether the desktop uses a dark theme. It looks at the window background colour: a }{\i lightness}{ below 128 (out of 255) counts as dark.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L54\u8211?L173: The code pane}\par
+\pard\sb240\sa80\keepn{\b\fs22 LineNumbers (L54\u8211?L63)}\par
+\pard\sa120 {This is a narrow strip widget for the line numbers, called the "gutter". It does nothing itself:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 sizeHint}{ asks the code view how wide the gutter should be.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 paintEvent}{ asks the code view to draw it.}\par
+\pard\sa120 {\f1\fs20 paintEvent}{ is a method Qt calls on its own whenever a widget needs redrawing. Defining it in your class (}{\i overriding}{) lets you draw whatever you like.}\par
+\pard\sb240\sa80\keepn{\b\fs22 CodeView(QPlainTextEdit) (L66)}\par
+\pard\sa120 {\f1\fs20 class CodeView(QPlainTextEdit)}{ means CodeView }{\i inherits}{ from Qt's plain-text editor. It gets all the editor's abilities and adds its own. }{\f1\fs20 super().__init__()}{ (L70) runs the parent class's setup first.}\par
+\pard\sa120 {\b In }{\f1\fs20 __init__}{\b  (L69\u8211?L84):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The view is made read-only, with no line wrapping, in the system's fixed-width font (at least 9 pt). Tabs are 4 spaces wide (L76).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L77\u8211?L78 allow selecting text with the mouse and keyboard. The }{\f1\fs20 |}{ combines the two "flags".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L80\u8211?L81 are }{\b signal connections}{, the core idea of Qt. A widget }{\i emits a signal}{ when something happens, and }{\f1\fs20 .connect(fn)}{ makes }{\f1\fs20 fn}{ run when it does:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {When the number of lines changes, the left margin is widened to fit the gutter.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {When the text scrolls, }{\f1\fs20 _update_gutter}{ moves the numbers along with it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 lambda _: ...}{ is a tiny unnamed function. The }{\f1\fs20 _}{ is a name for an argument it ignores.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 self.mark}{ (L84) holds the }{\f1\fs20 (start, end)}{ line range currently highlighted, or }{\f1\fs20 None}{ if nothing is highlighted.}\par
+\pard\sa120 {\b Methods:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 gutter_width}{\b  (L86):}{ the width of a "9" times the number of digits needed (at least 3), plus 14 pixels of padding.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 resizeEvent}{\b  (L95):}{ when the editor is resized, the gutter is resized to match its height.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 paint_gutter}{\b  (L100\u8211?L116):}{ draws the numbers.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A }{\f1\fs20 QPainter}{ is Qt's drawing tool.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Starting at the first visible line (Qt calls lines "blocks"), it walks down line by line until it passes the bottom of the area being redrawn, writing each line number right-aligned.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Numbers inside the marked range are drawn in the normal text colour and the others are dimmed (L112\u8211?L113).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 set_code}{\b  (L118):}{ loads new text and attaches a }{\f1\fs20 Highlighter}{, which colours keywords, strings and so on. It also clears any mark.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_lines}{\b  (L125\u8211?L139):}{ highlights lines }{\f1\fs20 start..end}{ and scrolls to them. There is a trick at L136\u8211?L138:}\par
+\pard\li1080\fi-360\sa40 1.\tab {Move the cursor to the very last line.}\par
+\pard\li1080\fi-360\sa40 2.\tab {Then move it to 3 lines above }{\f1\fs20 start}{.}\par
+\pard\sa120 {Qt scrolls only as little as it must to show the cursor. Jumping to the end first makes it scroll back }{\i up}{, so the range ends up near the top of the view and not at the bottom. Line numbers here are 1-based, but Qt counts blocks from 0, hence the }{\f1\fs20 - 1}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _paint_mark}{\b  (L146\u8211?L157):}{ shades the marked lines with a pale yellow (dark olive in dark mode). It uses "extra selections", coloured overlays that don't change the text. }{\f1\fs20 FullWidthSelection}{ makes the colour stretch across the whole line width.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 selected_lines}{\b  (L159\u8211?L170):}{ returns the first and last line of the selection. If the selection ends exactly at the start of a line (as it does when you drag over whole lines), that last line isn't really included, so L168\u8211?L169 take one off.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 cursor_line}{\b  (L172):}{ the line the cursor is on, counted from 1.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L177\u8211?L206: Running slow work without freezing the window}\par
+\pard\sa120 {A window program has one main thread that redraws the screen and handles clicks. If a slow task runs on that thread, the window freezes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 Worker}{\b  (L177):}{ a }{\f1\fs20 QObject}{ with three custom signals (}{\f1\fs20 done}{, }{\f1\fs20 failed}{, }{\f1\fs20 progress}{), created with }{\f1\fs20 pyqtSignal}{. }{\f1\fs20 start()}{ runs the function }{\f1\fs20 fn}{ on a new background }{\b thread}{ (L192).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 daemon=True}{ means the thread won't keep the program alive after you close it.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The function receives }{\f1\fs20 self.progress.emit}{, so it can report progress as it goes.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Its result is sent with }{\f1\fs20 done}{. Any error is caught by }{\f1\fs20 try/except}{ (L188\u8211?L191) and sent with }{\f1\fs20 failed}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Sending results through signals matters: Qt passes signals between threads safely, so the reaction runs back on the main thread.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 run_worker}{\b  (L198):}{ creates a Worker and connects your callbacks to its signals.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It also keeps the Worker in the global set }{\f1\fs20 _workers}{ while it runs. Python deletes objects that nothing refers to, and without this the Worker could disappear mid-task.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 lambda r: (_workers.discard(w), done(r))}{ uses a }{\i tuple}{ to run two things in one lambda: it forgets the worker, then calls }{\f1\fs20 done}{.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L210\u8211?L316: The sign-in dialog}\par
+\pard\sa120 {\f1\fs20 SigninDialog}{ is a }{\f1\fs20 QDialog}{ (a pop-up window) that signs you in to Claude in three numbered steps.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L213\u8211?L269 (building it):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The layout is a }{\f1\fs20 QVBoxLayout}{, which stacks widgets top to bottom. }{\f1\fs20 QHBoxLayout}{ rows (L240, L251) place widgets side by side.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The inner function }{\f1\fs20 step}{ (L227) makes one numbered, word-wrapped label.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Buttons open the sign-in link in your browser (}{\f1\fs20 QDesktopServices.openUrl}{) or copy it to the clipboard.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _enable(False)}{ greys out steps 2 and 3 until the link is ready.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L268:}{ starts the slow part, }{\f1\fs20 session.start()}{, in the background. }{\f1\fs20 ce_signin.Session.start}{ starts Claude's login and returns the sign-in link. The lambda first sets }{\f1\fs20 session.log}{ so progress messages reach the dialog, then calls }{\f1\fs20 start()}{; the }{\f1\fs20 [1]}{ picks that second result out of the tuple. When it finishes, }{\f1\fs20 _got_link}{ stores the link, opens the browser and enables the next steps.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 finish}{\b  (L287):}{ you paste the code the web page gives you. It is passed to }{\f1\fs20 session.finish(code)}{, again in the background. }{\f1\fs20 _finished}{ (L296) shows "Signed in \u10004?" or the reason it failed.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 html.escape}{ (L300) makes sure text from outside can't be read as HTML formatting.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 done}{\b  (L312):}{ Qt calls this when the dialog closes. If the sign-in process is still running (}{\f1\fs20 poll() is None}{ means "not finished"), it is stopped on a background thread so closing stays instant.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L320\u8211?L380: The "Saved explanations" dialog}\par
+\pard\sa120 {This is a list of every saved explanation for the open folder, newest first.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 fill}{\b  (L346):}{ loads them with }{\f1\fs20 cc.saved_for_root}{. That function reads the saved JSON files in the data folder whose }{\f1\fs20 root}{ matches this folder, sorted by time.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Each list item shows the title, level, date and number of follow-ups.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The whole record (a dictionary) is stored inside the item with }{\f1\fs20 setData(ROLE_PATH, rec)}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open}{\b  (L357):}{ double-click or }{\b Show}{ opens the record in the main window and closes the dialog.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 delete}{\b  (L362):}{ asks for confirmation, then deletes the files. It also rebuilds the archive documents of the affected code files and refreshes the right-hand pane (}{\f1\fs20 follow_code(force=True)}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ExtendedSelection}{ (L329) lets you select several items at once with Ctrl or Shift.}\par
+\pard\sb240\sa80\keepn{\b\fs22 HOW_IT_WORKS (L383\u8211?L429)}\par
+\pard\sa120 {A long HTML string with the help text that F1 shows. The triple quotes }{\f1\fs20 """}{ allow a string to span many lines.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L433 onwards: The main window}\par
+\pard\sb240\sa80\keepn{\b\fs22 Starting up (L434\u8211?L471)}\par
+\pard\sa120 {\f1\fs20 MainWindow}{ inherits from }{\f1\fs20 QMainWindow}{, Qt's standard window with a menu bar and toolbars. Its constructor:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L436\u8211?L452:}{ loads settings from a JSON file (}{\f1\fs20 cc.load_settings}{) and sets up the state it will track:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 root}{: the open folder}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 files}{: the list of code files}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cur_rel}{, }{\f1\fs20 cur_text}{, }{\f1\fs20 cur_units}{: the current file's path, text and functions}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 target}{: what the right-hand pane is about}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 proc}{: the running Claude process, if any}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L444\u8211?L447:}{ reads the explanation level. Only }{\f1\fs20 "beginner"}{ and }{\f1\fs20 "advanced"}{ are offered now (}{\f1\fs20 cc.LEVELS}{). An old saved choice is mapped onto one of these two.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L453\u8211?L459:}{ two }{\b single-shot timers}{. A }{\f1\fs20 QTimer}{ calls a function after a delay, and "single shot" means it fires only once.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 render_timer}{ limits how often the streaming text is redrawn.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 follow_timer}{ waits 300 ms after you stop moving the cursor before updating the right-hand pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L467\u8211?L471:}{ reopens the folder given on the command line, or else the last folder used. If there is neither, it shows a welcome message.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Building the window (_build, L474\u8211?L636)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Menus (L475\u8211?L519):}{ the helper }{\f1\fs20 _act}{ (L638) creates a menu entry (}{\f1\fs20 QAction}{), gives it an optional keyboard shortcut and connects it to a function.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 &}{ in names like }{\f1\fs20 "&File"}{ underlines the next letter, so Alt+F opens that menu.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Some sub-menus ("Open recent", "Model", "Document format") are filled at the moment they open, using the }{\f1\fs20 aboutToShow}{ signal.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Toolbar (L521\u8211?L558):}{ the Explain button (bold, default), the level drop-down (}{\f1\fs20 QComboBox}{), Whole file, Whole application and Stop. A stretchy empty }{\f1\fs20 spacer}{ (L552\u8211?L554) pushes the sign-in status label to the right edge.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Left side (L561\u8211?L590):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A filter box above the file tree (}{\f1\fs20 QTreeWidget}{) and a count label below it.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The code label and the }{\f1\fs20 CodeView}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Moving the cursor or changing the selection updates the Explain button's text and restarts }{\f1\fs20 follow_timer}{ (L586\u8211?L589).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Right side (L593\u8211?L622):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A header label.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A }{\f1\fs20 QTextBrowser}{ that shows the explanation. }{\f1\fs20 setOpenLinks(False)}{ stops it from following links itself; clicks go to }{\f1\fs20 _link}{ instead.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A status line.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The question box with its }{\b Ask}{ and }{\b Copy}{ buttons.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b L624\u8211?L636:}{ }{\f1\fs20 QSplitter}{s are dividers you can drag. The saved positions of the dividers and the text size are restored.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Settings and view (L647\u8211?L699)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _save_settings}{ records the divider positions and level, then writes the settings to disk.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 closeEvent}{ stops any running explanation and saves the settings when the window closes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 zoom}{ (L657) changes the font size of both panes, kept between \u8722?4 and +12 points from the base size.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _level_changed}{ (L674) runs when you pick another level. If nothing is running, it shows the saved explanation at the new level, or a blank pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _fill_recent}{ and }{\f1\fs20 _fill_models}{ (L684, L692) fill the sub-menus. Note }{\f1\fs20 lambda _=False, f=f: ...}{: the }{\f1\fs20 f=f}{ captures the }{\i current}{ value of }{\f1\fs20 f}{ for each entry. Without it, every lambda would use the last value of }{\f1\fs20 f}{ from the loop, a classic Python pitfall.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Opening a folder (L702\u8211?L762)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 choose_folder}{ shows a folder picker (}{\f1\fs20 QFileDialog.getExistingDirectory}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open_folder}{\b  (L708):}\par
+\pard\li1080\fi-360\sa40 1.\tab {Refuses your whole home folder or }{\f1\fs20 /}{, because Claude is given the whole folder you open.}\par
+\pard\li1080\fi-360\sa40 2.\tab {Scans it with }{\f1\fs20 ce_scan.scan_folder}{. That walks the folders, skips ones like }{\f1\fs20 .git}{ and }{\f1\fs20 node_modules}{, and returns }{\f1\fs20 (path, language)}{ pairs, at most 5000.}\par
+\pard\li1080\fi-360\sa40 3.\tab {Puts the folder first in the recent list (keeping 12) and fills the tree.}\par
+\pard\li1080\fi-360\sa40 4.\tab {Counts files per language for the label under the tree (L723\u8211?L728).}\par
+\pard\li1080\fi-360\sa40 5.\tab {Shows the saved whole-application explanation if there is one, and opens a likely starting file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _entry_point}{\b  (L750):}{ guesses the main file. It first looks for a top-level file named like the folder, then for common names such as }{\f1\fs20 main.py}{ or }{\f1\fs20 index.js}{, and otherwise takes the first file.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The file tree (L764\u8211?L896)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _fill_tree}{\b  (L764):}{ builds folder items as they are needed. Its inner function }{\f1\fs20 folder}{ is }{\i recursive}{: it calls itself to create the parent folder first.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Each file item stores its path in }{\f1\fs20 ROLE_PATH}{ and always shows an expand arrow (}{\f1\fs20 ShowIndicator}{), even before its functions are known.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _expand_file}{\b  (L821):}{ runs when you open a file's arrow. Only then does it read the file and find its classes and functions (}{\f1\fs20 ce_scan.units_for}{). This "lazy" loading keeps opening a big folder fast.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Units}{ are }{\f1\fs20 ce_scan.Unit}{ objects with a }{\f1\fs20 kind}{, }{\f1\fs20 name}{, }{\f1\fs20 start}{/}{\f1\fs20 end}{ lines, }{\f1\fs20 children}{ and }{\f1\fs20 qual}{, a dotted name such as }{\f1\fs20 Shape.area}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 _add_units}{ (L837) adds them to the tree recursively, nesting methods under their classes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _apply_filter}{\b  (L792):}{ hides files whose path doesn't contain the filter text, and hides folders with nothing left showing in them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _tree_clicked}{\b  (L847):}{ opens the file, and if you clicked a function, highlights its lines and shows its saved explanation (or a blank pane).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open_file}{\b  (L865):}{ reads the file, shows it, and updates the label with the language, line count and number of classes and functions.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 u.walk()}{ is a }{\i generator}{: it yields a unit and then all units nested inside it.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 sum(1 for ...)}{ counts them all.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _find_item}{\b  (L885):}{ searches the tree for a file's item.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Deciding what "Explain" means (L899\u8211?L931)}\par
+\pard\sa120 {\f1\fs20 auto_target}{ builds a }{\f1\fs20 cc.Target}{, an object describing a piece of code. Its }{\i scope}{ is }{\f1\fs20 "project"}{, }{\f1\fs20 "file"}{, }{\f1\fs20 "unit"}{ or }{\f1\fs20 "lines"}{. It chooses in this order:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b A selection.}{ If the selection covers exactly one function, that function counts as the target (L905\u8211?L909).}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Otherwise, the innermost function or class containing the cursor}{ (}{\f1\fs20 ce_scan.innermost_at}{ picks the smallest one that contains the line).}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Otherwise, the whole file.}\par
+\pard\sa120 {\f1\fs20 *sel}{ at L910 }{\i unpacks}{ the pair }{\f1\fs20 (a, b)}{ into two separate arguments.}\par
+\pard\sa120 {\f1\fs20 _update_explain_label}{ puts this choice on the button, e.g. "Explain function show_lines". Labels longer than 42 characters are cut short.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Running an explanation (L934\u8211?L1118)}\par
+\pard\sa120 {\f1\fs20 explain}{\b  (L953)}{ is the heart of the program:}\par
+\pard\li720\fi-360\sa40 1.\tab {If an explanation is already running, it is stopped.}\par
+\pard\li720\fi-360\sa40 2.\tab {Unless you asked a question or forced a fresh one, a saved explanation is shown instead, provided it isn't }{\i stale}{. }{\f1\fs20 cc.is_stale}{ compares a fingerprint (hash) of the code now with the one stored when it was explained.}\par
+\pard\li720\fi-360\sa40 3.\tab {It checks that the launcher is installed (}{\f1\fs20 cc.unavailable}{) and that you have signed in (}{\f1\fs20 cc.signin_state}{), and shows a helpful message if not.}\par
+\pard\li720\fi-360\sa40 4.\tab {For a follow-up question, it also passes the previous explanation along (L976\u8211?L978).}\par
+\pard\li720\fi-360\sa40 5.\tab {\f1\fs20 cc.prepare_request}{ writes a }{\f1\fs20 prompt.md}{, which contains the code with line numbers and the "How to explain it" instructions, plus a }{\f1\fs20 brief.md}{. }{\f1\fs20 cc.argv_for}{ builds the command line }{\f1\fs20 launcher --explain <folder> --prompt-file \u8230? --brief-file \u8230? [--model \u8230?]}{.}\par
+\pard\li720\fi-360\sa40 6.\tab {It starts the launcher with }{\f1\fs20 QProcess}{ (L995\u8211?L1008). QProcess runs another program without blocking the window and signals when there is new output (}{\f1\fs20 readyReadStandardOutput}{), when it ends (}{\f1\fs20 finished}{) and when it fails to start (}{\f1\fs20 errorOccurred}{). L997\u8211?L999 add }{\f1\fs20 ~/.local/bin}{ to the }{\f1\fs20 PATH}{ setting so the launcher can be found.}\par
+\pard\sa120 {\b Reading the output:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _stdout}{\b  (L1040):}{ output arrives in arbitrary chunks, so it is collected in the byte buffer }{\f1\fs20 _out_buf}{ and cut at newlines.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 *lines, self._out_buf = ...split(b"\\n")}{ puts every complete line into }{\f1\fs20 lines}{ and keeps the unfinished last piece in the buffer for next time.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Each line is a JSON message, given to }{\f1\fs20 cc.StreamParser.feed}{. That collects the text Claude writes and turns tool use into status text such as "Reading foo.py\u8230?".}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Redrawing is delayed up to 120 ms (}{\f1\fs20 render_timer}{) so fast output doesn't redraw the pane hundreds of times.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _stderr}{\b  (L1053):}{ keeps the last 4000 characters of error output, and until text starts arriving shows its last line as a status message.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _render_stream}{\b  (L1065):}{ shows the text so far. For a question, the answer is shown under the previous explanation after a }{\f1\fs20 ### Q:}{ heading.}\par
+\pard\sa120 {\b When the process ends (}{\f1\fs20 _finished}{\b , L1081):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If Claude finished without an error, the explanation is saved (}{\f1\fs20 cc.save}{ writes a JSON record), shown, and added to the archive. The status line shows the time taken, the model, the cost and how many files Claude read.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {If not, it shows an error message. If the error looks like a sign-in problem (}{\f1\fs20 cc.needs_signin}{ searches for phrases such as "not logged in"), it asks you to sign in again. Any text that did arrive is still shown above the error.}\par
+\pard\sa120 {\f1\fs20 stop}{\b  (L1020):}{ disconnects the }{\f1\fs20 finished}{ signal first, so a stopped run isn't treated as a failure. It then asks the process to end (}{\f1\fs20 terminate}{), and forces it (}{\f1\fs20 kill}{) if it hasn't stopped after 8 seconds.}\par
+\pard\sa120 {\f1\fs20 ask_question}{\b  (L1010):}{ sends the text from the question box to }{\f1\fs20 explain}{ as a follow-up about the current target.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The right-hand pane (L1121\u8211?L1225)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _header}{\b  (L1121):}{ the title line above the explanation, with the level, the date it was saved, the model, and the "Explain again" and "Show the code" links. }{\f1\fs20 _header_link}{ handles those two links.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _show_record}{\b  (L1142):}{ shows a saved explanation, with a red warning if the code has changed since it was written. }{\f1\fs20 cc.full_markdown}{ joins the explanation and its follow-up answers into one text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_saved_record}{\b  (L1153):}{ opens a record from the Saved dialog. It switches the level to match (}{\f1\fs20 blockSignals}{ stops this change from triggering }{\f1\fs20 _level_changed}{), opens the file and highlights the right lines.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_markdown}{\b  (L1186):}{ displays Markdown in the pane.}\par
+\pard\li1080\fi-360\sa40 1.\tab {\f1\fs20 cc.link_lines}{ first turns "L12-L20" into links of the form }{\f1\fs20 line:12-20}{, leaving code blocks untouched.}\par
+\pard\li1080\fi-360\sa40 2.\tab {After }{\f1\fs20 setMarkdown}{, }{\f1\fs20 ce_export.even_headings}{ (L1192, defined at }{\f1\fs20 ce_export.py:168}{) makes each heading bold and the same size from start to end. Without it, Qt shows everything after a link or a piece of code in a heading in small, ordinary text, such as the line link in }{\f1\fs20 Imports (L5\u8211?L9)}{ and the bracket after it.}\par
+\pard\li1080\fi-360\sa40 3.\tab {While text is streaming in, the view stays scrolled to the bottom if it was already there, and otherwise keeps its position.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _link}{\b  (L1196):}{ a click on a }{\f1\fs20 line:}{ link jumps to those lines (via }{\f1\fs20 _goto}{). Web links open in the browser.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Following the cursor (L1228\u8211?L1273)}\par
+\pard\sa120 {This makes the right-hand pane "follow" what you are looking at:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_blank}{\b  (L1228):}{ an empty pane with "Not explained yet". If the piece has an explanation at another level, or in an older style, the note says so.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 follow_code}{\b  (L1253):}{ runs 300 ms after the cursor or selection last moved.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the code you are now on has a saved explanation, it is shown.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If not, it keeps the current explanation as long as the cursor is still inside the code that explanation covers (L1268\u8211?L1272).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise the pane goes blank.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Documents and the archive (L1276\u8211?L1387)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save_document}{\b  (L1296):}{ saves the shown explanation, with the code it explains (whole files only if under }{\f1\fs20 cc.INLINE_MAX_LINES}{, 1500 lines), as a document.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It builds a safe file name: L1314 replaces every character that isn't a letter, a digit or one of }{\f1\fs20 -_.}{ with }{\f1\fs20 -}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It asks where to save, then writes the file with }{\f1\fs20 ce_export.write}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_archive}{\b , }{\f1\fs20 rebuild_archive}{\b , }{\f1\fs20 toggle_archive}{\b  and the }{\f1\fs20 open_*}{\b  methods:}{ keep one document per code file under }{\f1\fs20 ~/Documents/CodeExplainer/archive/\u8230?}{, collecting every explanation of that file. You can rebuild it, switch it off and on, and open the file or folder in your system's default app.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Claude-related menu actions (L1390\u8211?L1429)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_signin}{\b :}{ the coloured status at the top right. Green means signed in, or the sign-in renews itself when used. Red means not signed in or expired, with a "Sign in\u8230?" link.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 sign_in}{\b :}{ opens the sign-in dialog.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 upgrade_images}{\b :}{ runs }{\f1\fs20 launcher --upgrade}{ to rebuild the container images. Its output goes to the status line (}{\f1\fs20 MergedChannels}{ merges normal and error output into one stream). It is kept in }{\f1\fs20 self._build_proc}{ so it isn't deleted while running.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Help (L1432\u8211?L1450)}\par
+\pard\sa120 {\f1\fs20 how}{ shows }{\f1\fs20 HOW_IT_WORKS}{ in a dialog. }{\f1\fs20 about}{ shows the version box.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 L1453\u8211?L1468: Starting the program}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 main()}{ prints the version and exits if you passed }{\f1\fs20 --version}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Otherwise it creates the one }{\f1\fs20 QApplication}{ every Qt program needs, and takes the first command-line argument that doesn't start with }{\f1\fs20 -}{ as the folder to open.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It then shows the window and calls }{\f1\fs20 app.exec()}{. That starts Qt's }{\b event loop}{, which waits for clicks, key presses, timers and process output, and calls the connected functions, until the window closes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 if __name__ == "__main__":}{ (L1467) means "only when this file is run directly, not when another file imports it". }{\f1\fs20 sys.exit(main())}{ passes the program's exit code back to the system.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-04 16:20 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 code_explainer.py: the Code Explainer GUI}\par
+\pard\sa120 {This file is the PyQt6 front end. The code pane, the file tree, the explanation pane, the dialogs and the process that runs Claude are all here. The rest of the work happens in other modules. }{\f1\fs20 ce_claude}{ (imported as }{\f1\fs20 cc}{) handles settings, }{\f1\fs20 Target}{, prompts, the stream parser and saved records. }{\f1\fs20 ce_scan}{ finds code files and splits them into classes and functions ("units"). }{\f1\fs20 ce_export}{ writes documents and the archive. }{\f1\fs20 ce_signin}{ handles the sign-in session.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports, constants, helpers (L1\u8211?L51)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L32\u8211?L35 import the helper modules.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ROLE_PATH}{ and }{\f1\fs20 ROLE_UNIT}{ (L40\u8211?L41) are two custom item-data roles. Each tree item stores its file path under the first and the unit's qualified name (e.g. }{\f1\fs20 Shape.area}{) under the second. Folder items store neither, file items store only the path, and unit items store both. Much of the tree code depends on this.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 fit}{ (L44) sizes a window so it fits on the primary screen.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 is_dark}{ (L49) guesses the theme from how light the palette's Window colour is. It is used to pick highlight colours.}\par
+\pard\sb240\sa80\keepn{\b\fs24 The code pane (L53\u8211?L174)}\par
+\pard\sa120 {\f1\fs20 LineNumbers}{ (L54\u8211?L63) is the standard Qt line-number gutter. It is a child widget that hands its size and painting back to the view.}\par
+\pard\sa120 {\f1\fs20 CodeView}{ is a read-only }{\f1\fs20 QPlainTextEdit}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Setup (L69\u8211?L84).}{ It uses the system monospace font, no wrapping, and tab stops 4 spaces wide. The text can be selected but not edited. When the number of lines changes, the viewport margin is reset to the gutter's new width (L80). }{\f1\fs20 updateRequest}{ scrolls or repaints the gutter (L89\u8211?L93).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 gutter_width}{\b  (L86).}{ Room for at least 3 digits, more for longer files.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 paint_gutter}{\b  (L100\u8211?L116).}{ Draws the numbers of the visible lines only. Lines inside the marked range use the normal text colour; the rest are dimmed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 set_code}{\b  (L118).}{ The old highlighter is dropped before }{\f1\fs20 setPlainText}{, so it doesn't re-highlight the old document. A new }{\f1\fs20 Highlighter}{ is then attached for the language, and the mark is cleared.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_lines}{\b  (L125\u8211?L139).}{ Marks a range of lines and brings it into view. The trick at L136\u8211?L138 moves the cursor to the last line first, then to a few lines above }{\f1\fs20 start}{. Because the view scrolls down before it scrolls back up, the range ends up near the top of the pane instead of at the bottom. With }{\f1\fs20 select=True}{, the cursor also selects the range.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _paint_mark}{\b  (L146\u8211?L157).}{ Gives each marked line a full-width background (an "extra selection"). The end is capped at the document's line count.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 selected_lines}{\b  (L159\u8211?L170).}{ Turns the selection into a 1-based }{\f1\fs20 (first, last)}{ pair of lines. If the selection ends at column 0 of a line, that line is not counted (L168). This matches how people select whole lines by dragging down.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Background work (L176\u8211?L206)}\par
+\pard\sa120 {\f1\fs20 Worker}{ runs a function on a daemon }{\f1\fs20 threading.Thread}{. The function receives }{\f1\fs20 progress.emit}{ so it can send progress messages. Its result or error comes back as a Qt signal; the receivers are connected on the GUI thread, so the signals are queued to it.}\par
+\pard\sa120 {\f1\fs20 run_worker}{ keeps each worker in the module-level }{\f1\fs20 _workers}{ set until it finishes. Otherwise Python could garbage-collect the }{\f1\fs20 QObject}{ while its thread is still running. Only the sign-in dialog uses it.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Sign-in dialog (L209\u8211?L316)}\par
+\pard\sa120 {A three-step flow that works without a terminal, built on }{\f1\fs20 ce_signin.Session}{:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Getting the link (L268).}{ Runs }{\f1\fs20 session.start()}{ on the worker thread. The lambda assigns }{\f1\fs20 session.log}{ (the progress callback) and calls }{\f1\fs20 start}{ inside one tuple expression, then returns }{\f1\fs20 start()}{'s result, which is the sign-in URL. }{\f1\fs20 _got_link}{ (L278) stores the link, enables the remaining controls and opens the browser.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Signing in.}{ Happens in the browser; the dialog only offers "Open the sign-in page" and "Copy the link".}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Finishing (L287\u8211?L305).}{ }{\f1\fs20 finish}{ sends the pasted code to }{\f1\fs20 session.finish(code)}{ on a worker thread. That returns }{\f1\fs20 (ok, text)}{. }{\f1\fs20 _finished}{ shows the result and refreshes the sign-in label in the main window.}\par
+\pard\sa120 {\f1\fs20 done}{ (L312) overrides }{\f1\fs20 QDialog.done}{. If the session's subprocess is still running, it is stopped on a background thread so closing the dialog doesn't freeze. Text from outside sources is passed through }{\f1\fs20 html.escape}{ before going into the rich-text labels.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Saved-explanations dialog (L319\u8211?L380)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 fill}{\b  (L346).}{ Lists every saved record for this folder (}{\f1\fs20 cc.saved_for_root}{, newest first). Each row shows the title, the level name, the date and the number of follow-ups. Old level names are included (L348) so explanations in the older styles get readable labels.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open}{\b  (L357).}{ Hands the record to }{\f1\fs20 MainWindow.show_saved_record}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 delete}{\b  (L362\u8211?L380).}{ Asks for confirmation, deletes the JSON files and rewrites the archive of each affected file. If a whole-application record was among them, it rebuilds the whole archive. Finally it calls }{\f1\fs20 follow_code(force=True)}{ so the right pane drops anything that was just deleted.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Help text (L383\u8211?L429)}\par
+\pard\sa120 {\f1\fs20 HOW_IT_WORKS}{ is a static HTML string shown by F1 (L1432).}\par
+\pard\sb240\sa80\keepn{\b\fs24 MainWindow}\par
+\pard\sb240\sa80\keepn{\b\fs22 Constructor (L434\u8211?L471)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Loads the settings and initialises the per-file state (}{\f1\fs20 cur_rel}{, }{\f1\fs20 cur_lang}{, }{\f1\fs20 cur_text}{, }{\f1\fs20 cur_units}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 target}{ is the }{\f1\fs20 cc.Target}{ the right pane is currently about.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A saved level that is no longer offered is mapped to a current one (L445\u8211?L447).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {There are two single-shot timers:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 render_timer}{ limits re-rendering while text streams in to about once every 120 ms.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 follow_timer}{ waits 300 ms after the cursor or selection last moved before updating the right pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It then builds the UI, checks the sign-in state, and opens the folder given on the command line or the last folder used. Otherwise it shows a welcome page.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Layout (L474\u8211?L644)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Menus (L475\u8211?L519).}{ Each item is created with }{\f1\fs20 _act}{ (L638). Three submenus are filled each time they open, from current data: Recent folders, Model and Document format (L479, L492, L508). The current level and model are shown as checked items.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Toolbar (L521\u8211?L558).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The bold }{\b Explain}{ button changes its text to say what it would explain right now (see }{\f1\fs20 _update_explain_label}{).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The level combo box is filled from }{\f1\fs20 cc.LEVELS}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The sign-in label sits on the right, pushed there by an expanding spacer (L552).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Left side (L560\u8211?L590).}{ A filter box, the file tree and a count label make up the files panel; the code panel holds a heading label and the }{\f1\fs20 CodeView}{. Any cursor or selection change does two things: it updates the Explain button at once, and it restarts }{\f1\fs20 follow_timer}{ (L586\u8211?L589).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Right side (L592\u8211?L622).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A header label whose links ("Explain again", "Show the code") go to }{\f1\fs20 _header_link}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A }{\f1\fs20 QTextBrowser}{. }{\f1\fs20 setOpenLinks(False)}{ hands every link click to }{\f1\fs20 _link}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {A status label, the follow-up question box, and a Copy button that copies the Markdown.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Splitters (L624\u8211?L636).}{ The sizes are restored from the settings. The saved zoom is applied with }{\f1\fs20 save=False}{.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Settings, zoom, toggles (L647\u8211?L699)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 zoom}{\b  (L657).}{ }{\f1\fs20 step}{ means two different things here. When saving, it is added to the current zoom. With }{\f1\fs20 save=False}{, it is the absolute zoom value. The result is clamped to \u8722?4\u8230?12 and applied to both panes. After that, the gutter margin is recalculated.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _level_changed}{\b  (L674).}{ Saves the new level. If no run is in progress, the pane switches to the current target's explanation at that level, or goes blank if there is none.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Recent folders and models (L684\u8211?L699).}{ }{\f1\fs20 lambda _=False, f=f:}{ binds the loop variable at definition time and absorbs the }{\f1\fs20 checked}{ argument that }{\f1\fs20 triggered}{ sends.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Opening a folder (L702\u8211?L896)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open_folder}{\b  (L708\u8211?L748).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It refuses your home folder and }{\f1\fs20 /}{, because the whole folder is mounted into the container.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It stops any run in progress, scans the folder with }{\f1\fs20 ce_scan.scan_folder}{ (capped at 5,000 files), and updates the recent list (at most 12).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It rebuilds the tree and fills the count label with the number of files per language.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The right pane shows the saved whole-application explanation if one exists, otherwise a welcome page.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It then opens the most likely entry point with }{\f1\fs20 follow=False}{, so the overview stays in the pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _entry_point}{\b  (L750\u8211?L762).}{ First choice is a top-level file named like the folder (case, }{\f1\fs20 -}{ and }{\f1\fs20 _}{ ignored). Next comes a list of usual names (}{\f1\fs20 main.py}{, }{\f1\fs20 index.js}{, \u8230?), at most two folders deep. Otherwise the first file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _fill_tree}{\b  (L764\u8211?L790).}{ }{\f1\fs20 folder()}{ is a memoised recursive helper that creates missing parent folder items. File items always show an expand arrow even though their children don't exist yet; the units are added on first expansion (}{\f1\fs20 _expand_file}{, L821). First-level folders start expanded only if there are fewer than 300 files.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _apply_filter}{\b  (L792\u8211?L813).}{ Recursive. Unit items are always shown. File items are shown when their path contains the filter text. A folder is shown when any of its children is, and auto-expands while a filter is typed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _units_of}{\b  (L815).}{ Returns the text, language and units of a file. The language comes from the scan result, or from the file extension as a fallback.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _add_units}{\b  (L837).}{ Adds the units recursively. Each item gets its path and qualified name, with "lines a\u8211?b" in the tooltip.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _tree_clicked}{\b  (L847\u8211?L863).}{ Opens the file if it isn't open yet. For a unit item, it finds the unit by qualified name, marks its lines and shows its saved explanation (or a blank pane) unless a run is in progress.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 open_file}{\b  (L865\u8211?L883).}{ Loads the file, updates the heading label (the number of units is counted with }{\f1\fs20 walk()}{), selects the item in the tree, and with }{\f1\fs20 follow=True}{ shows the file's saved explanation or a blank pane.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _find_item}{\b  (L885).}{ Finds a file's tree item, descending only into folder items (path }{\f1\fs20 None}{).}\par
+\pard\sb240\sa80\keepn{\b\fs22 What Explain will explain (L899\u8211?L931)}\par
+\pard\sa120 {\f1\fs20 auto_target}{ sets the priority order, from first choice to last:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b A selection.}{ If it covers exactly a unit's lines, it counts as that unit, so the saved record for that unit is reused (L905\u8211?L909). Otherwise it is a }{\f1\fs20 "lines"}{ target.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b The innermost unit containing the cursor}{ (}{\f1\fs20 ce_scan.innermost_at}{, which picks the smallest unit that covers the line).}\par
+\pard\li720\fi-360\sa40 3.\tab {\b The whole file.}\par
+\pard\sa120 {\f1\fs20 _update_explain_label}{ puts this choice on the button, cut to 42 characters, with the full title as the tooltip.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Running Claude (L934\u8211?L1118)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 explain_auto}{\b , }{\f1\fs20 explain_file}{\b , }{\f1\fs20 explain_project}{\b  (L934\u8211?L951).}{ Thin wrappers. When there is nothing to explain, they fall back to the whole application or the folder picker.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 explain}{\b  (L953\u8211?L1008)}{ is the core.}\par
+\pard\li1080\fi-360\sa40 1.\tab {It stops any current run.}\par
+\pard\li1080\fi-360\sa40 2.\tab {Unless this is a question or }{\f1\fs20 fresh=True}{, a saved record that isn't stale is shown at once. A record is stale when the SHA-256 of the target's code differs from the saved }{\f1\fs20 code_hash}{ (}{\f1\fs20 ce_claude.py:438}{).}\par
+\pard\li1080\fi-360\sa40 3.\tab {If Claude isn't available (}{\f1\fs20 cc.unavailable}{: not Linux, or the launcher is missing) or there is no sign-in at all, it shows an explanatory page and stops. An }{\i expired}{ sign-in is not stopped here; that case is caught after a failed run (L1111).}\par
+\pard\li1080\fi-360\sa40 4.\tab {For a follow-up question, it uses the saved text as the earlier answer, or else what the pane currently shows (L976\u8211?L978).}\par
+\pard\li1080\fi-360\sa40 5.\tab {\f1\fs20 cc.prepare_request}{ writes }{\f1\fs20 prompt.md}{ and }{\f1\fs20 brief.md}{ into a fresh request folder; the last 20 are kept. }{\f1\fs20 cc.argv_for}{ builds the command: }{\f1\fs20 claude-code-explainer-docker --explain <root> --prompt-file \u8230? --brief-file \u8230? [--model \u8230?]}{.}\par
+\pard\li1080\fi-360\sa40 6.\tab {It marks the target's lines, creates a new }{\f1\fs20 StreamParser}{ and saves the run's details in }{\f1\fs20 run_info}{. The level is captured there, so changing the combo box during a run doesn't change where the result is saved.}\par
+\pard\li1080\fi-360\sa40 7.\tab {It starts the }{\f1\fs20 QProcess}{, with }{\f1\fs20 ~/.local/bin}{ added to }{\f1\fs20 PATH}{ (L997\u8211?L999).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 stop}{\b  (L1020\u8211?L1033).}{ It disconnects }{\f1\fs20 finished}{ first so }{\f1\fs20 _finished}{ doesn't treat the kill as a failure. Then it terminates the process, waits up to 8 s, and kills it if needed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _stdout}{\b  (L1040\u8211?L1051).}{ Collects bytes into }{\f1\fs20 _out_buf}{ and splits on newlines. }{\f1\fs20 *lines, self._out_buf = \u8230?}{ keeps the incomplete last line for the next read. Each complete line goes to }{\f1\fs20 parser.feed}{, which parses Claude Code's }{\f1\fs20 stream-json}{ events and returns True when the text or status changed. Re-rendering then waits for }{\f1\fs20 render_timer}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _stderr}{\b  (L1053\u8211?L1063).}{ Keeps the last 4,000 characters of stderr for error messages. Until any text arrives, the latest stderr line is shown as the status. The launcher's message about the model is rewritten in plain words.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _render_stream}{\b  (L1065).}{ For a question, it shows the earlier answer, then the question, then the answer being written. Otherwise just the streamed text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _finished}{\b  (L1081\u8211?L1118).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It reads the output that is still left, feeds it to the parser and clears }{\f1\fs20 proc}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {On success, it saves the result (}{\f1\fs20 cc.save}{ appends follow-ups to the existing record, or replaces the text and }{\f1\fs20 code_hash}{). It then shows the record, rewrites the archive, and reports the time, model, cost and how many files Claude read or searched.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {On failure, the error comes from the parser's error, the last stderr lines, or the exit code. A sign-in problem (}{\f1\fs20 cc.needs_signin}{ checks with a regex) gets its own page. Otherwise any partial text is kept above the error.}\par
+\pard\sb240\sa80\keepn{\b\fs22 The right pane (L1121\u8211?L1225)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _header}{\b  (L1121).}{ Builds the header: the title, then the level, the save date, the model and links to "Explain again" and "Show the code".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _show_record}{\b  (L1142).}{ Shows a saved record, warning in red if the code has changed since.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_saved_record}{\b  (L1153\u8211?L1184).}{ Opens a record from the Saved dialog. It switches the level combo box with signals blocked, so }{\f1\fs20 _level_changed}{ doesn't run. It then rebuilds the right kind of }{\f1\fs20 Target}{ from the record's }{\f1\fs20 key}{ (}{\f1\fs20 project}{, }{\f1\fs20 unit:<rel>:<qual>}{, }{\f1\fs20 lines:<rel>:a-b}{, or a file). If the file no longer exists, it just shows the text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_markdown}{\b  (L1186).}{ Every rendering goes through }{\f1\fs20 cc.link_lines}{. It turns }{\f1\fs20 L12}{/}{\f1\fs20 L12-L20}{ into }{\f1\fs20 line:12-20}{ links, but not inside code fences or inline code. Right after }{\f1\fs20 setMarkdown}{, }{\f1\fs20 ce_export.even_headings}{ (L1192, }{\f1\fs20 ce_export.py:168}{) makes every heading one size and weight throughout: Qt's Markdown importer otherwise drops both after a link or inline code inside a heading, so in }{\f1\fs20 ## Imports (L5-L9)}{ the line link and the closing }{\f1\fs20 )}{ showed small and not bold. With }{\f1\fs20 keep_scroll}{, the pane stays where it was, or follows the end if it was already at the end and a run is in progress.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _link}{\b  and }{\f1\fs20 _goto}{\b  (L1196\u8211?L1215).}{ A }{\f1\fs20 line:}{ link opens the target's file (or the current one) and marks the lines. Web links open in the browser.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Following the code (L1228\u8211?L1273)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_blank}{ clears the pane and says why. If the target has an explanation at another level, or in an older style, it says so.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 show_saved_or_blank}{ does nothing if the same target is already shown.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 follow_code}{ runs 300 ms after the cursor or selection stops moving.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the piece now under the cursor has a saved explanation, it is shown.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise, the current explanation stays if it still covers the cursor: a file-level one, or a unit or lines range containing the cursor line, with no selection.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise the pane goes blank.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Documents and the archive (L1276\u8211?L1387)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save_document}{\b  (L1296).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It starts from the saved record, or builds a minimal one from the pane's text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {For a unit or lines target it adds that piece of code; for a whole file, the full text, if it is shorter than }{\f1\fs20 cc.INLINE_MAX_LINES}{ (1,500).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It makes a safe file name from the title and asks where to save. The extension follows the filter the user picked in the dialog.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It remembers the folder for next time.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_archive}{\b  and }{\f1\fs20 rebuild_archive}{\b  (L1333\u8211?L1363).}{ Call into }{\f1\fs20 ce_export}{. }{\f1\fs20 update_archive(root, rel)}{ rewrites one file's archive from all its saved records, or deletes it when none are left (}{\f1\fs20 ce_export.py:355}{). }{\f1\fs20 update_all}{ rewrites every file's archive plus the whole-application one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 set_format}{\b  and }{\f1\fs20 toggle_archive}{ rebuild the archive quietly, since the format or the on/off setting changed.}\par
+\pard\sb240\sa80\keepn{\b\fs22 Claude menu and help (L1390\u8211?L1450)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 update_signin}{\b .}{ Shows a green or red dot with the sign-in state from }{\f1\fs20 cc.signin_state}{. That reads }{\f1\fs20 credentials.json}{, and an expired token with a refresh token less than 14 days old counts as }{\f1\fs20 "renews"}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 upgrade_images}{\b .}{ Runs }{\f1\fs20 <launcher> --upgrade}{ in a }{\f1\fs20 QProcess}{ with stdout and stderr merged, showing the last output line as the status.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 how}{\b  and }{\f1\fs20 about}{\b .}{ Simple dialogs.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Entry point (L1453\u8211?L1468)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 --version}{ prints the version and exits.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 setDesktopFileName}{ before creating the app lets Linux desktops match the window to }{\f1\fs20 code-explainer.desktop}{, so they show its icon.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The first argument that doesn't start with }{\f1\fs20 -}{ is used as the folder to open.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\sa120 {\b Bugs, roughly most important first}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Follow-up answers can be lost.}{ Say you ask a question while the pane is blank, shows an error, or shows the "sign in first" page; }{\f1\fs20 target}{ is set in all of these. }{\f1\fs20 cc.save}{ then creates a record with follow-ups but no }{\f1\fs20 text}{, and }{\f1\fs20 load_saved}{ ignores any record without }{\f1\fs20 text}{ (}{\f1\fs20 ce_claude.py:433}{). The answer shows once and is never loaded again. Fix: disable Ask unless a saved record exists, or save the question as the main text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The follow timer overrides an explanation you just opened.}{ In }{\f1\fs20 show_saved_record}{, }{\f1\fs20 show_lines}{ (L1172, L1178) moves the cursor and so restarts }{\f1\fs20 follow_timer}{, which is never stopped there. For a }{\f1\fs20 lines:}{ record, }{\f1\fs20 auto_target}{ 300 ms later returns the enclosing unit or file, because there is no selection. If that has a saved explanation, it replaces the one just opened from the Saved list. Add }{\f1\fs20 self.follow_timer.stop()}{ after those calls, as }{\f1\fs20 _goto}{ and }{\f1\fs20 _tree_clicked}{ do.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Line links in whole-application explanations open the wrong file.}{ A project target has }{\f1\fs20 rel == ""}{, so }{\f1\fs20 _link}{ (L1203) opens }{\f1\fs20 L12-L20}{ in whichever file is currently open, which may not be what the explanation meant.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The UI freezes in several places.}{ All of these run on the GUI thread:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 stop()}{ waits up to 8 s, plus 2 s more if it has to kill.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 cc.images_built()}{ runs }{\f1\fs20 docker image inspect}{ with a 10 s timeout on every }{\f1\fs20 explain}{ (L993).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ce_scan.scan_folder}{ can walk up to 5,000 files.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 update_archive(None)}{ and }{\f1\fs20 rebuild_archive}{ rewrite every document.}\par
+\pard\sa120 {The }{\f1\fs20 Worker}{ helper already exists and could run the slow ones in the background.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The sign-in dialog can be closed during step 1.}{ }{\f1\fs20 done()}{ only stops }{\f1\fs20 session.proc}{ if it already exists. If }{\f1\fs20 start()}{ hasn't launched it yet, the process starts afterwards and is orphaned. }{\f1\fs20 _got_link}{ can also run on a dialog that has already been closed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Two container builds can run at once.}{ }{\f1\fs20 upgrade_images}{ has no guard, and }{\f1\fs20 _build_proc}{ is simply overwritten. Closing the window destroys the }{\f1\fs20 QProcess}{ it belongs to while the build is still running, which kills the build.}\par
+\pard\sa120 {\b Edge cases}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The stale warning is ignored for questions.}{ A question asked about a stale record (L976\u8211?L978) is answered against the new code, but stored with the old explanation's }{\f1\fs20 code_hash}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b A pending render timer is never cancelled.}{ }{\f1\fs20 stop()}{ leaves }{\f1\fs20 render_timer}{ running, so it can repaint the stopped run's text over whatever is shown next. Only }{\f1\fs20 _finished}{ stops it (L1091).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b The home-folder check is narrow.}{ }{\f1\fs20 open_folder}{ refuses only }{\f1\fs20 $HOME}{ and }{\f1\fs20 /}{; folders like }{\f1\fs20 /home}{ or }{\f1\fs20 /usr}{ are accepted. It also compares resolved paths, so a home folder behind a symlink isn't caught.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Saving an error page.}{ }{\f1\fs20 save_document}{ will save a "Could not start Claude" or error page as if it were an explanation, because it only checks that }{\f1\fs20 shown_md}{ isn't empty.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Repeated archive rebuild.}{ In }{\f1\fs20 SavedDialog.delete}{, the per-file }{\f1\fs20 update_archive}{ loop (L375) is redundant when }{\f1\fs20 update_archive(None)}{ runs after it, because }{\f1\fs20 update_all}{ rewrites every file again.}\par
+\pard\sa120 {\b Clarity and simplicity}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The tuple-and-}{\f1\fs20 setattr}{ lambdas (L268, L293, L699) and the }{\f1\fs20 (discard, callback)}{ tuples (L201\u8211?L202) are hard to read. Small named functions would be clearer.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 zoom}{'s two meanings of }{\f1\fs20 step}{, relative or absolute depending on }{\f1\fs20 save}{ (L658), are easy to misuse. Use a separate }{\f1\fs20 apply_zoom(z)}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {Saved records are reloaded from disk all the time: }{\f1\fs20 follow_code}{ and }{\f1\fs20 show_blank}{ call }{\f1\fs20 load_saved}{ for every level, including the older styles, after each cursor pause. That is fine at current sizes, but a small cache keyed on }{\f1\fs20 (target.key, level)}{, cleared on save and delete, would avoid it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 is_dark()}{ is checked only in }{\f1\fs20 set_code}{ and }{\f1\fs20 _paint_mark}{. If the theme changes while the app is open, the highlighting colours stay as they were until a file is reopened.}\par
+}

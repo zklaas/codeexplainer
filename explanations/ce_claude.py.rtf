@@ -1,0 +1,233 @@
+{\rtf1\ansi\ansicpg1252\deff0\uc1
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl;\red0\green0\blue0;\red11\green63\blue168;\red242\green242\blue242;\red106\green115\blue125;}
+\viewkind4\f0\fs22
+\pard\sb240\sa80\keepn{\b\fs40 ce_claude.py}\par
+\pard\sa120 {\i Explanations of }{\f1\fs20 ce_claude.py}{\i  in CodeExplainer (Python), collected by Code Explainer. 2 explanation(s); updated 2026-12-06 10:58.}\par
+\pard\sb240\sa80\keepn{\b\fs32 Contents}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Beginner}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The whole file \u8212? Advanced}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Beginner \u183? explained 2026-12-06 10:14 \u183? claude-opus-5-5}\par
+\pard\sb240\sa80\keepn{\b\fs28 ce_claude.py: how Code Explainer talks to Claude}\par
+\pard\sb240\sa80\keepn{\b\fs24 What it does, in plain words}\par
+\pard\sa120 {Code Explainer is an app with your code on the left and an explanation on the right. This file is the part that:}\par
+\pard\li720\fi-360\sa40 1.\tab {\b Builds the request}{: it writes a prompt saying what code to explain and how.}\par
+\pard\li720\fi-360\sa40 2.\tab {\b Starts Claude}{ in a locked-down Docker container by running a separate program, the }{\i launcher}{, called }{\f1\fs20 claude-code-explainer-docker}{.}\par
+\pard\li720\fi-360\sa40 3.\tab {\b Reads Claude's live output}{ and turns it into text and a status line for the right-hand pane.}\par
+\pard\li720\fi-360\sa40 4.\tab {\b Saves explanations}{ on disk so you can open them again later without asking Claude again.}\par
+\pard\li720\fi-360\sa40 5.\tab {\b Turns line references}{ like "L12" into links that jump to that line.}\par
+\pard\sa120 {The docstring at the top (L1-L15) sums this up. A }{\i docstring}{ is a string written as the first thing in a file or function. Python keeps it as documentation.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Imports and constants (L17-L82)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L17 }{\f1\fs20 from __future__ import annotations}{ lets type hints such as }{\f1\fs20 dict | None}{ (L430) work on older Python versions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L19-L26 import standard-library modules:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 hashlib}{: makes fingerprints (hashes) of text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 json}{: reads and writes JSON.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 os}{, }{\f1\fs20 shutil}{: work with files and folders.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 re}{: regular expressions (text patterns).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 sys}{, }{\f1\fs20 time}{: platform information and clocks.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 pathlib.Path}{: a convenient object for file paths. The }{\f1\fs20 /}{ operator joins path parts, e.g. }{\f1\fs20 Path.home() / ".local"}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L28 imports }{\f1\fs20 ce_scan}{, another file in this app that finds code files and works out their language.}\par
+\pard\sa120 {\b Paths (L30-L46).}{ }{\f1\fs20 HERE}{ is the folder this file lives in. }{\f1\fs20 __file__}{ is the current file's path, and }{\f1\fs20 .resolve()}{ makes it absolute. Other constants point to the launcher's credentials file (L33).}\par
+\pard\sa120 {\f1\fs20 _xdg}{ (L37-L38) reads an environment variable such as }{\f1\fs20 XDG_CONFIG_HOME}{, which Linux uses to say where config files go. If the variable isn't set, it falls back to a default folder in your home directory. }{\f1\fs20 os.environ.get(var) or default}{ means "use the variable if it has a value, otherwise use the default."}\par
+\pard\sa120 {L41-L46 use this to choose where settings, saved explanations, request files and sign-in data live. }{\f1\fs20 CODE_EXPLAINER_CONFIG}{ and }{\f1\fs20 CODE_EXPLAINER_DATA}{ can override both.}\par
+\pard\sa120 {\b L49 }{\f1\fs20 SUPPORTED}{ is }{\f1\fs20 True}{ only on Linux, because the launcher needs Docker.}\par
+\pard\sa120 {\b Explanation levels (L51-L71).}{ }{\f1\fs20 LEVELS}{ is a list of }{\i tuples}{, fixed groups of three values: a key, a display name, and the instruction sent to Claude.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 OLD_LEVELS}{ (L64) keeps the names of styles that can no longer be chosen, so explanations saved in those styles can still be labelled.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L66 is a }{\i list comprehension}{. It builds a list of only the keys; }{\f1\fs20 _}{ is a name for values we ignore.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 level_name}{ (L70-L71) builds a dictionary }{\f1\fs20 \{key: name\}}{ on the fly and looks the level up in it. If the key isn't found, it tries the old levels, then falls back to the key itself.}\par
+\pard\sa120 {\b Models (L73-L78)}{ are the choices shown to the user. An empty string means "let the launcher decide."}\par
+\pard\sa120 {\b L80-L81}{ set size limits. Code longer than 1,500 lines or 120,000 characters isn't pasted into the prompt; Claude is told to read the file itself instead. Underscores in }{\f1\fs20 120_000}{ are only there for readability.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Settings (L85-L97)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 load_settings}{ reads }{\f1\fs20 settings.json}{. }{\f1\fs20 try}{/}{\f1\fs20 except}{ catches errors: if the file is missing (}{\f1\fs20 OSError}{) or isn't valid JSON (}{\f1\fs20 ValueError}{), it returns an empty dictionary instead of crashing. }{\f1\fs20 isinstance(d, dict)}{ checks that the file really held a dictionary.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save_settings}{ writes a temporary file first, then swaps it into place with }{\f1\fs20 os.replace}{. That swap happens in one step, so a crash halfway through never leaves a half-written settings file. The same trick is used again in L424-L426.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 The launcher and sign-in (L101-L159)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 launcher()}{ finds the launcher program. }{\f1\fs20 shutil.which}{ searches your }{\f1\fs20 PATH}{ the way a shell would. If that fails, it checks }{\f1\fs20 ~/.local/bin}{. It returns }{\f1\fs20 None}{ if the program isn't found.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 install_hint()}{ returns the command that installs the launcher. }{\f1\fs20 f"..."}{ is an }{\i f-string}{: values inside }{\f1\fs20 \{\}}{ are inserted into the text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 unavailable()}{ returns a message explaining why explanations can't run (not Linux, or the launcher isn't installed). It returns }{\f1\fs20 None}{ if everything is fine.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_expiry()}{ reads the credentials file and returns when the sign-in expires. The file stores milliseconds, so it divides by 1000 to get seconds.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_state()}{ returns a pair: a short state word and a message.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {An }{\f1\fs20 ANTHROPIC_API_KEY}{ environment variable always counts as signed in.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the sign-in hasn't expired, or has no expiry time, the state is }{\f1\fs20 "ok"}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If it has expired but has a refresh token and expired less than 14 days ago (}{\f1\fs20 14 * 86400}{ seconds), the state is }{\f1\fs20 "renews"}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Otherwise it's }{\f1\fs20 "expired"}{. }{\f1\fs20 time.strftime}{ formats the date as }{\f1\fs20 2026-12-06}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 images_built()}{ asks Docker whether the container image exists. }{\f1\fs20 subprocess}{ is imported inside the function, so it's only loaded when this function is used. }{\f1\fs20 subprocess.run}{ runs }{\f1\fs20 docker image inspect}{ and waits up to 10 seconds. A return code of }{\f1\fs20 0}{ means success.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 What is being explained: Target (L163-L206)}\par
+\pard\sa120 {A }{\i class}{ bundles data and the functions that work on it. A }{\f1\fs20 Target}{ describes one piece of code to explain. Its }{\f1\fs20 scope}{ can be:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 "project"}{: the whole application,}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 "file"}{: one file,}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 "unit"}{: one class or function (a }{\f1\fs20 ce_scan.Unit}{, which has a }{\f1\fs20 kind}{, a }{\f1\fs20 qual}{ such as }{\f1\fs20 Shape.area}{, and start/end lines, see }{\f1\fs20 ce_scan.py:67}{),}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 "lines"}{: a selection of lines.}\par
+\pard\sa120 {The parts of the class:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 __init__}{ (L169-L176) runs when a }{\f1\fs20 Target}{ is created. It stores the values on }{\f1\fs20 self}{, the object itself. L175 assigns two values at once.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 key}{ (L178-L186) is marked }{\f1\fs20 @property}{, so you read it like a value (}{\f1\fs20 t.key}{) without calling it. It builds a unique label such as }{\f1\fs20 file:app.py}{ or }{\f1\fs20 lines:app.py:10-20}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 code()}{ (L188-L194) returns just the code being explained.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It splits the file into lines and takes a }{\i slice}{: }{\f1\fs20 lines[self.start - 1:self.end]}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {The }{\f1\fs20 - 1}{ is needed because line numbers start at 1, but Python list positions start at 0.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 code_hash()}{ (L196-L197) makes a short SHA-256 fingerprint of that code. If the code changes later, the fingerprint changes too, and the app can tell the saved explanation is out of date.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 title()}{ (L199-L206) is the human-readable heading shown for the target.}\par
+\pard\sa120 {\f1\fs20 numbered()}{\b  (L209-L212)}{ puts a line number in front of each line, like the margin in the prompt you see. Here is how it works:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 w}{ is the width of the largest number.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 rjust(w)}{ pads each number on the left so the numbers line up.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 enumerate}{ gives each line together with its position.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Building the prompt (L215-L314)}\par
+\pard\sa120 {\f1\fs20 BRIEF}{\b  (L215-L238)}{ is a fixed set of rules for Claude: write only the explanation, cite lines as L12, look up definitions rather than guessing, and so on. Triple quotes }{\f1\fs20 """}{ let a string span many lines.}\par
+\pard\sa120 {\f1\fs20 level_text()}{\b  (L241-L245)}{ finds the instruction text for a level. If the level isn't found, it falls back to the first level (Beginner).}\par
+\pard\sa120 {\f1\fs20 build_prompt()}{\b  (L248-L289)}{ builds the request as a list of text pieces (}{\f1\fs20 parts}{) and joins them with newlines at the end.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b For a project}{ (L250-L263), it tells Claude to survey the application. It also lists up to 400 code files found by }{\f1\fs20 ce_scan.scan_folder}{, each with its language name from }{\f1\fs20 ce_scan.LANG_NAMES}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b For a file, unit or selection}{ (L264-L280):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L266-L267 pick the wording ("the whole file", "the function }{\f1\fs20 foo}{", \u8230?) by looking }{\f1\fs20 t.scope}{ up in a dictionary.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {L268-L269 write the opening sentence, which is exactly the "Explain the whole file in\u8230?" line of your request.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {HTML files get an extra note (L270-L272).}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the code is small enough, it's included in a Markdown code block with line numbers (L276-L277). }{\f1\fs20 ce_scan.FENCE}{ supplies the language tag. Otherwise Claude is told to read the file itself (L279-L280).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L281 adds the "How to explain it" section with the level's instruction.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b For a follow-up question}{ (L282-L288), it adds the earlier explanation between }{\f1\fs20 <previous>}{ tags and asks Claude to answer only the new question.}\par
+\pard\sa120 {\f1\fs20 prepare_request()}{\b  (L292-L303)}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It makes a new folder for each request. }{\f1\fs20 os.chmod(..., 0o700)}{ makes the requests folder readable only by you; }{\f1\fs20 0o}{ marks an octal number.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The folder name combines the date and time, the process ID and the milliseconds, so two requests don't collide.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It writes }{\f1\fs20 prompt.md}{ and }{\f1\fs20 brief.md}{ into the folder.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {It then deletes all but the 20 newest request folders. Sorting names that start with dates puts the oldest first, and }{\f1\fs20 [:-20]}{ means "everything except the last 20."}\par
+\pard\sa120 {\f1\fs20 argv_for()}{\b  (L306-L314)}{ builds the command line used to run the launcher, as a list of words. The list matches L5 of the docstring. If the launcher is missing, it raises an error (}{\f1\fs20 raise}{) using the message from }{\f1\fs20 unavailable()}{.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Reading Claude's output: StreamParser (L318-L402)}\par
+\pard\sa120 {The launcher prints one JSON object per line while Claude works. You call }{\f1\fs20 feed(line)}{ for each line, and it returns }{\f1\fs20 True}{ when the pane needs redrawing.}\par
+\pard\sa120 {\b State (L321-L331)}{ includes:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 text}{: what the pane shows,}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 status}{: the status line,}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 done}{ and }{\f1\fs20 error}{,}\par
+\pard\li720\fi-360\sa40 \bullet\tab {details such as }{\f1\fs20 cost}{, }{\f1\fs20 model}{, }{\f1\fs20 files_read}{ and the number of }{\f1\fs20 searches}{.}\par
+\pard\sa120 {\f1\fs20 feed()}{ first ignores lines that aren't JSON (L335-L341). Then it looks at each object's }{\f1\fs20 type}{:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 system}{\b /}{\f1\fs20 init}{ (L343-L346): Claude has started. It records the model and shows "Claude is reading the code\u8230?".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 stream_event}{ (L347-L358): small pieces of text as Claude types them.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 message_start}{ clears the current message.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Each }{\f1\fs20 text_delta}{ is appended, so text appears live and the status becomes "Writing\u8230?".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 assistant}{ (L359-L379): a complete message.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It joins all the text blocks (L361). If the result is at least as long as what was streamed, it replaces the streamed text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {If the message also asked to use tools, the text is thrown away (L367). Words like "Let me look at\u8230?" before a tool call aren't part of the explanation.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {For each tool call, it records which file was read (removing the }{\f1\fs20 /workspace/}{ prefix), counts searches, and sets a status such as "Reading ce_scan.py\u8230?".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 result}{ (L380-L393): the run is finished. It records the number of turns and the cost.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {On failure it stores an error message, with a friendlier message when Claude ran out of turns.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {On success, the final }{\f1\fs20 result}{ text becomes the explanation.}\par
+\pard\sa120 {\f1\fs20 needs_signin()}{\b  (L400-L402)}{ checks the output for phrases that mean the sign-in failed, such as "not logged in" or "invalid api key". }{\f1\fs20 (?i)}{ makes the pattern ignore upper and lower case. }{\f1\fs20 |}{ means "or". }{\f1\fs20 bool(...)}{ turns the search result into }{\f1\fs20 True}{ or }{\f1\fs20 False}{.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Saved explanations (L406-L470)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _saved_path()}{ hashes the folder, the target key and the level into a 24-character name. Each combination gets its own JSON file under }{\f1\fs20 SAVED}{. Hashing produces a safe, fixed-length filename from any path.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save()}{ (L411-L427) loads the existing record, or starts a new dictionary.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b For a follow-up question}{, it appends the question and answer to }{\f1\fs20 followups}{. }{\f1\fs20 setdefault}{ creates the list if it's missing.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b For a new explanation}{, }{\f1\fs20 rec.update(...)}{ replaces the text, the code hash, the time, the model and the cost, and clears old follow-ups. For units and selections it also stores the line range and the code itself, so the archive can show what was explained even after the file changes.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It writes the file safely with a temporary file and }{\f1\fs20 os.replace}{, the same way as the settings.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 load_saved()}{ returns the record only if it's a dictionary with text in it; otherwise }{\f1\fs20 None}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 is_stale()}{ is }{\f1\fs20 True}{ when the code's current hash differs from the saved one, meaning the code changed after it was explained. A whole-project explanation is never marked stale.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 saved_for_root()}{ reads every saved file. It keeps those for this application folder, remembers each file's path in }{\f1\fs20 _path}{, and sorts newest first. }{\f1\fs20 key=lambda r: -r.get("when", 0)}{ sorts by the negative time, which puts the newest first. A }{\f1\fs20 lambda}{ is a small unnamed function.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 delete_saved()}{ deletes a file, ignoring errors such as the file already being gone.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 full_markdown()}{ joins the explanation and its follow-ups into one Markdown document, separated by }{\f1\fs20 ---}{ lines and "Q:" headings.}\par
+\pard\brdrb\brdrs\brdrw10\brsp20\sa120\par
+\pard\sb240\sa80\keepn{\b\fs24 Turning L12 into links (L473-L495)}\par
+\pard\sa120 {\f1\fs20 _LINE_REF}{\b  (L473)}{ is a compiled regular expression that matches }{\f1\fs20 L12}{, }{\f1\fs20 L12-L20}{ or }{\f1\fs20 L12\u8211?20}{ (a hyphen or a dash, with or without the second }{\f1\fs20 L}{):}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 (?<![\\w/}{.])}{\f1\fs20 means "not right after a letter, digit,}{/`, backtick or dot". This stops it matching inside words or paths, e.g. the "L1" in "HTML1".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 (\\d\{1,6\})}{ captures the number.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The optional group }{\f1\fs20 (?:...)?}{ captures an end number if there is one.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 (?![\\w])}{ means "not followed by a letter or digit".}\par
+\pard\sa120 {\f1\fs20 link_lines()}{\b  (L476-L495)}{ goes through the Markdown one line at a time:}\par
+\pard\li720\fi-360\sa40 \bullet\tab {A line starting with }{\f1\fs20 ```}{ switches "inside a code block" on or off. Lines inside code blocks are left alone (L482-L488).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 re.split}{ with a capturing group (L490) cuts the line into pieces. The even-numbered pieces are normal text and the odd-numbered pieces are }{\f1\fs20 `inline code`}{, so }{\f1\fs20 range(0, len(bits), 2)}{ touches only the normal text.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _LINE_REF.sub}{ replaces each match with a Markdown link such as }{\f1\fs20 [L12-L20](line:12-20)}{. For a single line, }{\f1\fs20 m.group(2) or m.group(1)}{ reuses the start number as the end, giving }{\f1\fs20 line:12-12}{. The app follows these }{\f1\fs20 line:}{ links to jump to the code.}\par
+\pard\sb240\sa80\keepn{\b\fs32 The whole file}\par
+\pard\sa120 {\i Advanced \u183? explained 2026-12-06 10:17 \u183? claude-opus-5-5}\par
+\pard\sa120 {This module connects the Code Explainer GUI (}{\f1\fs20 code_explainer.py}{) to the sandboxed }{\f1\fs20 claude-code-explainer-docker}{ launcher. It does five jobs: it builds the prompt and brief files, builds the launcher command line, parses the stream-json output into pane text and status, saves explanations to disk, and turns }{\f1\fs20 L12}{ references into links. Run it once and you get the prompt this explanation came from: the "Explain the whole file in \u8230? (Python, 496 lines in all)" header and the numbered code are produced by }{\f1\fs20 build_prompt}{.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Header, imports, paths (L1\u8211?L46)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The module docstring describes the overall flow: one headless launcher run per explanation, read-only mount, and results saved outside the app folder.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ce_scan}{ (L28) is the project's file scanner. This module uses its }{\f1\fs20 Unit}{, }{\f1\fs20 scan_folder}{, }{\f1\fs20 LANG_NAMES}{, }{\f1\fs20 FENCE}{ and }{\f1\fs20 script_language}{ (}{\f1\fs20 ce_scan.py:38-46}{, }{\f1\fs20 :67}{, }{\f1\fs20 :85}{, }{\f1\fs20 :551}{).}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L30\u8211?L34 set the launcher name and its own data and config locations. }{\f1\fs20 CREDS}{ is the launcher's OAuth credentials file, which this module reads but never writes.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {L37\u8211?L46 choose Code Explainer's own directories. Each one can be overridden with an env var (}{\f1\fs20 CODE_EXPLAINER_CONFIG}{ / }{\f1\fs20 CODE_EXPLAINER_DATA}{), and otherwise falls back to the XDG location, then to }{\f1\fs20 ~/.config}{ or }{\f1\fs20 ~/.local/share}{. }{\f1\fs20 SAVED}{ holds saved explanations, }{\f1\fs20 REQUESTS}{ holds per-run prompt folders, and }{\f1\fs20 SIGNIN_DIR}{ is used by the sign-in flow.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Platform, levels, models, limits (L48\u8211?L81)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 SUPPORTED}{ (L49): explanations only run on Linux, because they need Docker, a pty and the launcher.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 LEVELS}{ (L51\u8211?L61) is a list of }{\f1\fs20 (key, label, instruction text)}{ tuples. The instruction text goes into the prompt word for word under "How to explain it".}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 OLD_LEVELS}{ (L64) holds styles that can no longer be picked. They're kept only so }{\f1\fs20 level_name}{ (L70\u8211?L71) can still label old saved records. The lookup order is current levels, then old levels, then the raw key.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 MODELS}{ (L73\u8211?L78) lists the model choices. The empty string means no }{\f1\fs20 --model}{ flag is passed.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 INLINE_MAX_LINES}{ / }{\f1\fs20 INLINE_MAX_CHARS}{ (L80\u8211?L81) set the limit for including code in the prompt. Anything bigger is left for Claude to read from }{\f1\fs20 /workspace}{ itself.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Settings (L85\u8211?L97)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 load_settings}{ returns }{\f1\fs20 \{\}}{ if the file is missing, can't be parsed, or doesn't contain a JSON object.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save_settings}{ writes to a }{\f1\fs20 .tmp}{ file and then calls }{\f1\fs20 os.replace}{, so a crash can't leave a half-written settings file.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Launcher and sign-in (L101\u8211?L159)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 launcher()}{ looks for the launcher on }{\f1\fs20 PATH}{ first, then falls back to }{\f1\fs20 ~/.local/bin}{, since that folder is often missing from }{\f1\fs20 PATH}{ in GUI sessions.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 unavailable()}{ returns a message for the user, or }{\f1\fs20 None}{ when explanations can run. If the launcher is missing, the message is the install command from }{\f1\fs20 install_hint()}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_expiry()}{ returns the OAuth }{\f1\fs20 expiresAt}{ in seconds, or 0. }{\f1\fs20 ce_signin.py:119,132}{ uses it to check whether a sign-in session left a newer token behind.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 signin_state()}{ (L133\u8211?L147) sorts sign-in into four states:}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {an }{\f1\fs20 ANTHROPIC_API_KEY}{ in the environment counts as signed in;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {an expiry that is missing or still in the future is }{\f1\fs20 ok}{;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {an expired token that has a refresh token and expired less than 14 days ago is }{\f1\fs20 renews}{;}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {anything else is }{\f1\fs20 expired}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 images_built()}{ runs }{\f1\fs20 docker image inspect}{ with a 10-second timeout. }{\f1\fs20 subprocess}{ is imported inside the function, so it's only loaded when this check runs.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Target (L163\u8211?L206)}\par
+\pard\sa120 {A }{\f1\fs20 Target}{ describes what is being explained. Its scope is }{\f1\fs20 project}{, }{\f1\fs20 file}{, }{\f1\fs20 unit}{ or }{\f1\fs20 lines}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 root}{ is resolved to an absolute path, so the same folder always gives the same keys.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 text}{ always holds the whole file, even for }{\f1\fs20 unit}{ and }{\f1\fs20 lines}{. }{\f1\fs20 start}{ and }{\f1\fs20 end}{ are 1-based and inclusive.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 key}{ (L178\u8211?L186) identifies the target. It's used to build the save path. Note that a }{\f1\fs20 lines}{ key depends on the exact range selected.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 code()}{ (L188\u8211?L194) returns the text being explained: the whole file, or a slice of lines.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 code_hash()}{ is a truncated SHA-256 of }{\f1\fs20 code()}{. It's used to notice when the code has changed since it was explained.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 title()}{ (L199\u8211?L206) is the label shown to the user. For a unit it includes the kind, qualified name and line range.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Prompt building (L209\u8211?L314)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 numbered()}{ (L209\u8211?L212) adds right-aligned line numbers and a }{\f1\fs20 | }{ margin starting at }{\f1\fs20 first}{. This is how Claude knows the real line numbers.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 BRIEF}{ (L215\u8211?L238) is the fixed set of instructions passed with }{\f1\fs20 --brief-file}{. It covers output format, the line-reference convention that }{\f1\fs20 link_lines}{ depends on, and the rule to look things up rather than guess.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 level_text()}{ returns the instruction for a level. An unknown key falls back to }{\f1\fs20 LEVELS[0]}{, which is beginner, even though }{\f1\fs20 DEFAULT_LEVEL}{ is }{\f1\fs20 advanced}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 build_prompt()}{ (L248\u8211?L289):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Project}{ (L250\u8211?L263): tells Claude to start by exploring and adds a list of up to 400 code files from }{\f1\fs20 scan_folder}{.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\b Other scopes}{ (L264\u8211?L280): a one-line header with the path, language and line count (plus the range when it isn't the whole file), and a note for HTML files. The code is then included with line numbers if it fits under the limits. Otherwise Claude is told which path and lines to read itself.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It then adds the level instructions. For a follow-up question, it also adds the earlier explanation inside }{\f1\fs20 <previous>}{ tags and tells Claude not to repeat it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 prepare_request()}{ (L292\u8211?L303) creates a folder named from the timestamp, pid and milliseconds, with permissions 0700. It writes }{\f1\fs20 prompt.md}{ and }{\f1\fs20 brief.md}{ into it and deletes all but the 20 newest request folders. Sorting by name works because the names start with the timestamp.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 argv_for()}{ (L306\u8211?L314) builds the launcher command line. It raises }{\f1\fs20 FileNotFoundError}{, carrying the }{\f1\fs20 unavailable()}{ message, if the launcher is missing.}\par
+\pard\sb240\sa80\keepn{\b\fs24 StreamParser (L318\u8211?L397)}\par
+\pard\sa120 {\f1\fs20 feed()}{ is called once per stdout line and returns }{\f1\fs20 True}{ whenever the pane needs to be redrawn. Lines that don't start with }{\f1\fs20 \{}{ or aren't valid JSON are ignored.}\par
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{\b {\b Event}}\cell\pard\intbl{\b {\b What it does}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 system/init}{ (L343)}}\cell\pard\intbl{{Records the model and sets status to "reading"}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 stream_event}{ \u8594? }{\f1\fs20 message_start}{ (L350)}}\cell\pard\intbl{{Clears the current message buffer}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 stream_event}{ \u8594? }{\f1\fs20 text_delta}{ (L353)}}\cell\pard\intbl{{Appends to }{\f1\fs20 _msg}{, updates }{\f1\fs20 text}{ live and sets status to "Writing\u8230?"}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 assistant}{ (L359\u8211?L379)}}\cell\pard\intbl{{Uses the complete text block if it's at least as long as what was streamed. If the message contains }{\f1\fs20 tool_use}{, it clears }{\f1\fs20 _msg}{, so text written before a tool call doesn't count as the explanation. It also records Read targets, counts Grep/Glob calls, and builds a status such as "Reading foo.py\u8230?"}}\cell\row
+\trowd\trgaph100\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx4500\clbrdrt\brdrs\clbrdrl\brdrs\clbrdrb\brdrs\clbrdrr\brdrs\cellx9000\pard\intbl{{\f1\fs20 result}{ (L380\u8211?L393)}}\cell\pard\intbl{{Sets }{\f1\fs20 done}{, records turns and cost. An error subtype or }{\f1\fs20 is_error}{ becomes }{\f1\fs20 self.error}{, with a friendlier message for }{\f1\fs20 error_max_turns}{. Otherwise the final }{\f1\fs20 result}{ string replaces }{\f1\fs20 text}}\cell\row
+\pard
+\pard\sa120 \par
+\pard\sa120 {\f1\fs20 needs_signin()}{ (L400\u8211?L402) checks error output against a regex of authentication and billing messages. It's only called on error and stderr text (}{\f1\fs20 code_explainer.py:1111}{), never on explanations.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Saved explanations (L406\u8211?L470)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _saved_path()}{ hashes the root, key and level into a 24-hex-character file name. Every level of every target gets its own file, and follow-up answers are stored in the same file.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save()}{ (L411\u8211?L427):}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {For a follow-up, it appends }{\f1\fs20 \{q, a, when\}}{ to the record's follow-ups.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {For a new explanation, it replaces the text, hash, metadata and title, and clears the follow-ups. For }{\f1\fs20 unit}{ and }{\f1\fs20 lines}{ it also stores the line range and the code as it was, for the archive.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {It writes atomically, the same way as }{\f1\fs20 save_settings}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 load_saved()}{ only returns records that have non-empty }{\f1\fs20 text}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 is_stale()}{ compares the stored hash with the current one. Project explanations are never marked stale.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 saved_for_root()}{ reads every saved JSON file, keeps the ones for this root, adds a }{\f1\fs20 _path}{ field and sorts newest first.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 delete_saved()}{ deletes a saved record and ignores errors. }{\f1\fs20 full_markdown()}{ joins the explanation and its Q&A, separated by }{\f1\fs20 ---}{ rules.}\par
+\pard\sb240\sa80\keepn{\b\fs24 Line links (L473\u8211?L495)}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 _LINE_REF}{ (L473) matches }{\f1\fs20 L12}{ and ranges like }{\f1\fs20 L12-L20}{, }{\f1\fs20 L12\u8211?20}{ or }{\f1\fs20 L12 - L20}{ (hyphen, en dash or em dash). The lookbehind skips matches preceded by a word character, }{\f1\fs20 /}{, a backtick or }{\f1\fs20 .}{. The lookahead prevents }{\f1\fs20 L12x}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 link_lines()}{ (L476\u8211?L495) turns matches into }{\f1\fs20 [L12-L20](line:12-20)}{ links. It switches fence tracking on and off at lines starting with }{\f1\fs20 ```}{, and }{\f1\fs20 re.split}{ with a capture group keeps inline code spans at odd indexes so they're skipped. The GUI runs this on the explanation text before calling }{\f1\fs20 setMarkdown}{ (}{\f1\fs20 code_explainer.py:1191}{).}\par
+\pard\sb240\sa80\keepn{\b\fs24 Review}\par
+\pard\sa120 {\b Likely bugs}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Line count off by one (L265, L210):}{ }{\f1\fs20 count("\\n") + 1}{ counts the empty string after a trailing newline as a line. A file ending in a newline is reported as one line longer than it is, and }{\f1\fs20 numbered}{ prints an empty last line. This very prompt shows it: "496 lines", with an empty L496. Using }{\f1\fs20 len(text.splitlines())}{ (or stripping one trailing }{\f1\fs20 "\\n"}{ in both places) fixes it.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Credentials parsing can crash (L127\u8211?L128, L138\u8211?L141):}{ these handlers only catch }{\f1\fs20 OSError}{ and }{\f1\fs20 ValueError}{. Valid JSON that isn't an object raises }{\f1\fs20 AttributeError}{ on }{\f1\fs20 .get}{, and }{\f1\fs20 "expiresAt": null}{ raises }{\f1\fs20 TypeError}{ on }{\f1\fs20 / 1000}{. Either one would crash the sign-in check. Use }{\f1\fs20 o.get("expiresAt") or 0}{ and catch broader errors.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b A follow-up with no saved base is effectively lost (L414\u8211?L417):}{ if no explanation is saved yet, }{\f1\fs20 save(question=\u8230?)}{ creates a record with no }{\f1\fs20 text}{. }{\f1\fs20 load_saved}{ and }{\f1\fs20 saved_for_root}{ ignore such records, and the next normal save overwrites them.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Misleading error text (L386):}{ when }{\f1\fs20 is_error}{ is true but the subtype is }{\f1\fs20 "success"}{ and }{\f1\fs20 result}{ is empty, the error message becomes }{\f1\fs20 "success"}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Request folder collision (L295\u8211?L296):}{ two requests from the same process in the same millisecond produce the same name, and }{\f1\fs20 d.mkdir()}{ then raises. This is unlikely, but }{\f1\fs20 mkdir}{ with a retry, or }{\f1\fs20 tempfile.mkdtemp(dir=REQUESTS)}{, avoids it.}\par
+\pard\sa120 {\b Edge cases}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Mixed text and tool calls in one message (L363\u8211?L367):}{ if Claude Code splits one message into several }{\f1\fs20 assistant}{ events, the }{\f1\fs20 len(full) >= len(self._msg)}{ check can keep stale text. Clearing }{\f1\fs20 _msg}{ whenever tools appear also drops any text that came before the tool call in the same message. The final }{\f1\fs20 result}{ usually fixes }{\f1\fs20 text}{, but the live pane can flicker.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Fence handling in }{\f1\fs20 link_lines}{\b :}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {\f1\fs20 ~~~}{ fences and indented code blocks aren't recognised.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {An unclosed fence suppresses links for the rest of the text.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Splitting on single backticks breaks double-backtick spans like }{\f1\fs20 ``a`b``}{.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b False and nested links from }{\f1\fs20 _LINE_REF}{\b :}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Ordinary text such as "L2 cache" becomes a link.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {An existing }{\f1\fs20 [L12](\u8230?)}{ link would be nested, because }{\f1\fs20 [}{ isn't in the lookbehind.}\par
+\pard\li1080\fi-360\sa40 \bullet\tab {Reversed ranges (}{\f1\fs20 L20-L12}{) aren't normalised.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Fallback level (L245):}{ an unknown level falls back to beginner while }{\f1\fs20 DEFAULT_LEVEL}{ is advanced. Falling back to }{\f1\fs20 DEFAULT_LEVEL}{ would be more consistent.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\b Unit with no }{\f1\fs20 unit}{\b  object (L266):}{ a }{\f1\fs20 unit}{ target with }{\f1\fs20 unit=None}{ produces "Explain  in \u8230?" (two spaces), and }{\f1\fs20 key}{/}{\f1\fs20 title}{ would raise anyway. It would be cleaner to reject this case in }{\f1\fs20 Target.__init__}{.}\par
+\pard\sa120 {\b Simplifications}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 code()}{ (L191) splits the text into lines even for file scope, where the split isn't used. Move the split below the }{\f1\fs20 file}{ check.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {The credentials parsing in }{\f1\fs20 signin_expiry}{ and }{\f1\fs20 signin_state}{ is duplicated and could be one helper.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 ce_scan.script_language}{ says HTML scripts count as JavaScript, but it returns }{\f1\fs20 LANG_NAMES["html"]}{, which is "HTML". Either the docstring or the mapping is wrong.}\par
+\pard\li720\fi-360\sa40 \bullet\tab {\f1\fs20 save}{ and }{\f1\fs20 save_settings}{ both write via a temp file and }{\f1\fs20 os.replace}{. A shared }{\f1\fs20 _atomic_write_json}{ helper would remove the duplication.}\par
+}

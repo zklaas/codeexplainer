@@ -1,0 +1,4 @@
+# Files the Linux containers read must keep Linux line endings, even in a Windows checkout.
+claude-code-explainer-docker/** text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
